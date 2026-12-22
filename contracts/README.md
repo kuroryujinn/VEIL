@@ -1,7 +1,7 @@
 # Core vault and custody
 
 The Person A implementation supports an **idle-only**, plaintext aggregate vault
-and transferable 18-decimal `eALPHA`, `eCORE`, and `ePRIME` shares. No strategy
+and transferable 18-decimal `eALPHA` and `ePRIME` shares. No strategy
 addresses or network deployment are configured. Production use is not approved.
 
 ## Run verification
@@ -14,19 +14,20 @@ npm run test:all
 ```
 
 This sequentially compiles with pinned local solc-js 0.8.34, runs the core Hardhat
-suite, Foundry fuzz/differential tests, both existing Node/tsx model suites, and
-the unchanged legacy wrapper/share checks. Foundry downloads native solc 0.8.34
-on first use. Its local FFI oracle invokes the pinned `tsx` dependency to execute
+suite (including the unchanged wrapper compatibility checks), Foundry
+fuzz/differential tests and both Node/tsx model suites. Foundry downloads native
+solc 0.8.34 on first use. Its local FFI oracle invokes the pinned `tsx` dependency to execute
 the independent BigInt model; `foundry.toml` explicitly enables FFI for this trusted
 local test helper. Generated artifacts/caches stay in this checkout and are ignored.
 Hardhat and Foundry use separate output/cache directories.
 
-To run the entire historical suite unchanged: `npx hardhat test test/vault.cjs`.
-Its obsolete deposit-foundation test fails because it calls the removed two-argument
-`requestDeposit` and expects pending funds in the vault. The new API requires
-`minShares` and uses `DepositEscrow`. This frozen file has not been edited; its
-migration requires the separate integration agreement in AGENTS.md. The five
-wrapper/share checks are also exposed as `npm run test:legacy-wrapper`.
+The historical three-slot suite is incompatible with the new constructor.
+To reproduce that mismatch: `npx hardhat test test/vault.cjs`.
+Its setup passes three batchers into a constructor that now accepts two; its old
+deposit test also expects the obsolete two-argument request and vault-local pending
+funds. That frozen file is unchanged. Wrapper compatibility is tested independently
+in `test/core/ConfidentialCompatibility.cjs` (`npm run test:wrapper`), and current
+share/custody semantics are tested in the core suite.
 
 ## Lifecycle
 
@@ -43,7 +44,7 @@ wrapper/share checks are also exposed as `npm run test:legacy-wrapper`.
    marked NAV, supply, fees, loss carryforward and recovery floors. Intake,
    cancellation, fee collection, and batcher-assignment scheduling are sealed.
 4. Anyone calls `advanceClose` once to plan the common fill and again to finalize.
-   Only three tranches are processed, so each step is bounded. Finalization funds
+   Only two tranches are processed, so each step is bounded. Finalization funds
    `ClaimEscrow` **before** burning queued shares. All transfers, burns, credits,
    deposit admission and authoritative settlement events commit atomically.
    A reverted transfer leaves the close resumable with all shares and funds intact.
@@ -62,18 +63,20 @@ funded claim is never abortable or reclaimable by governance.
 
 - Gross active assets exclude pending deposits, funded claims, refunds and the
   explicit terminal reserve. This version keeps all active assets idle.
-- Losses consume Alpha, Core, then Prime. Gains recover pooled loss carryforward
-  before performance fees, then meet Prime/Core targets and give the residual to
+- Losses consume Alpha completely, then Prime. This remains true after the 50%
+  coverage floor is breached; the floor never shares a loss with Prime early.
+  Gains recover pooled loss carryforward
+  before performance fees, then meet the Prime target and give the residual to
   the most junior live tranche. Unpayable accrued fees are permanently waived.
-- Immutable pilot parameters: fee 10%; Prime APR 3.65%; Core APR 7.30%; support
-  floor 50%; Alpha weight floor 12%. These are test defaults pending deployment
-  approval. APR targets use the prior post-settlement assets and seconds since
+- Immutable pilot parameters: fee 10%; Prime target APR 3.65%; Alpha weight floor 50%.
+  The two-tranche design and 50% floor are user-approved; deployment approval
+  remains outstanding. APR targets use the prior post-settlement assets and seconds since
   the last finalized close; frozen prices do not change while close is in progress.
-- A common 1e9-grid fill is constrained by available cash, fee reserves and both
-  coverage ratios. Burn/payout floors are checked again; one half-fill retry is
-  allowed, then zero. Recovery uses exact current rational floors for breached
-  ratios and refunds ordinary deposits.
-- Deposits are admitted Alpha -> Core -> Prime at frozen prices, after exit
+- A common 1e9-grid fill is constrained by available cash, fee reserves and the
+  Alpha coverage ratio. Burn/payout floors are checked again; one half-fill retry is
+  allowed, then zero. Recovery uses the exact current rational floor for a breached
+  Alpha ratio and refunds ordinary deposits.
+- Deposits are admitted Alpha -> Prime at frozen prices, after exit
   funding. They cannot finance that earlier exit budget. `minShares` is an
   absolute aggregate minimum. Zero-share outputs and zero-NAV dilution reject
   into refund custody, rather than stranding an entire epoch.
@@ -92,13 +95,19 @@ funded claim is never abortable or reclaimable by governance.
 
 ## Handoff and remaining gates
 
-`IEphirumVault.sol` is **v1 draft, not jointly frozen**. The base requested ABI is
-implemented; additive public delivery, cancellation, phase and close APIs are
-proposals for Person B review. No Person B consumer has been changed or claimed
-compatible. The wrappers' pre-burn zero-rate policy and zero-NAV resolution still
+`IEphirumVault.sol` is **v2 draft, not jointly frozen** (ABI_VERSION
+`2-draft-two-tranche-idle`). Exactly two slots exist: Alpha `0`, Prime `1`; there
+is no Core token or slot. Prime moved from old index `2` to `1`. Constructors and
+batcher schedules accept two-element arrays, so this requires new deployment and
+consumer migration; it is not an upgrade to any deployed three-slot instance.
+The base requested ABI is implemented; additive public delivery, cancellation, phase and close APIs are
+proposals for Person B review. No Person B consumer or frozen legacy frontend
+has been changed or claimed compatible; the shared Person B specification records
+the required two-leg migration. The wrappers' pre-burn zero-rate policy and
+zero-NAV resolution still
 require joint integration tests before confidential batcher release.
 
-The three tranche tokens retain their original vault-only mint/burn rules and
+The two tranche tokens retain their original vault-only mint/burn rules and
 ordinary ERC-20 transfers. A deployed governance address must be an approved
 external timelock: the deployer initially governs local fixtures; the two-day
 nomination delay in this core is only for governance handover, not a substitute

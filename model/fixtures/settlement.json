@@ -1,15 +1,14 @@
 {
-  "provenance": "New Person A specification fixture; not a deployment receipt. Amounts are decimal-string base units.",
+  "provenance": "Two-tranche specification fixtures; not deployment receipts. Amounts are decimal-string base units. Alpha includes the old intermediate allocation; no Core tranche remains.",
   "cashLimited": {
-    "assets": ["15000", "45000", "40000"],
-    "redeems": ["3000", "9000", "8000"],
+    "assets": ["60000", "40000"],
+    "redeems": ["12000", "8000"],
     "idleCash": "12000",
     "fillFraction": "600000000",
     "payout": "12000"
   },
   "legacyAnnual": {
-    "provenance": "Inherited tranches.test.ts annual example: legacy 4% Prime / 6% Core, not pilot APRs.",
-    "primeRateBps": "400", "coreRateBps": "600",
-    "net": "103600", "newFee": "400"
+    "provenance": "Inherited 103600 net / 400 fee gain example with legacy 4% Prime APR. Allocation updated to Alpha/Prime; not the pilot 3.65% APR.",
+    "primeRateBps": "400", "net": "103600", "newFee": "400"
   }
 }

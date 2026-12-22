@@ -3,11 +3,11 @@ import { BPS, order, markTranches, mintShares, redeemShares, type Ledger, type T
 export { BPS, YEAR, order, markTranches, mintShares, redeemShares } from './tranches'
 export type { Ledger, Tranche } from './tranches'
 export const SCALE_F = 1_000_000_000n
-export const pilot = { feeBps: 1000n, primeRateBps: 365n, coreRateBps: 730n,
-  minPrimeSupportBps: 5000n, minAlphaWeightBps: 1200n } as const
+export const pilot = { feeBps: 1000n, primeRateBps: 365n,
+  minAlphaWeightBps: 5000n } as const
 export type Amounts = Record<Tranche, bigint>
-export type Coverage = { minPrimeSupportBps: bigint; minAlphaWeightBps: bigint }
-const empty = (): Amounts => ({ Alpha: 0n, Core: 0n, Prime: 0n })
+export type Coverage = { minAlphaWeightBps: bigint }
+const empty = (): Amounts => ({ Alpha: 0n, Prime: 0n })
 const total = (a: Amounts) => order.reduce((sum, t) => sum + a[t], 0n)
 const min = (a: bigint, b: bigint) => a < b ? a : b
 function nonnegative(...values: bigint[]) {
@@ -18,15 +18,15 @@ function validate(ledger: Ledger, coverage: Coverage) {
     nonnegative(ledger[t].assets, ledger[t].shares)
     if (ledger[t].shares === 0n && ledger[t].assets !== 0n) throw new Error('Assets without holders require cleanup')
   }
-  for (const bps of [coverage.minPrimeSupportBps, coverage.minAlphaWeightBps]) {
+  for (const bps of [coverage.minAlphaWeightBps]) {
     nonnegative(bps)
     if (bps > BPS) throw new Error('Coverage exceeds 100%')
   }
 }
-function ratios(a: Amounts) { return [a.Alpha + a.Core, a.Alpha] }
+function ratios(a: Amounts) { return [a.Alpha] }
 function floors(a: Amounts, coverage: Coverage, recovery: boolean) {
   const sum = total(a)
-  const configured = [coverage.minPrimeSupportBps, coverage.minAlphaWeightBps]
+  const configured = [coverage.minAlphaWeightBps]
   return ratios(a).map((r, i) => recovery && sum > 0n && r * BPS < configured[i] * sum
     ? { numerator: r, denominator: sum }
     : { numerator: configured[i], denominator: BPS })

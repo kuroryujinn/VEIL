@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-/// @notice Proposed v1 core ABI. UNFROZEN: additive recovery/delivery APIs await Person B approval.
+/// @notice Proposed v2 two-tranche core ABI (Alpha=0, Prime=1). UNFROZEN: additive recovery/delivery APIs await Person B approval.
 interface IEphirumVault {
     enum Phase { Open, Sealed, Ready }
     function setBatcher(address batcher, bool allowed) external;

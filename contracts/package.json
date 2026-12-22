@@ -20,7 +20,7 @@
     "test": "hardhat test",
     "test:forge": "forge test",
     "test:model": "tsx --test ../model/tranches.test.ts ../model/reference.test.ts",
-    "test:legacy-wrapper": "hardhat test test/vault.cjs --grep \"shields|transfers encrypted|rejects a proof|finalizes an unshield|creates three shares\"",
-    "test:all": "npm run compile && npm test && npm run test:forge && npm run test:model && npm run test:legacy-wrapper"
+    "test:all": "npm run compile && npm test && npm run test:forge && npm run test:model",
+    "test:wrapper": "hardhat test test/core/ConfidentialCompatibility.cjs"
   }
 }

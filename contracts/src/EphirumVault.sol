@@ -16,8 +16,7 @@ import {ClaimEscrow} from "./escrows/ClaimEscrow.sol";
 contract EphirumVault is IEphirumVault, ReentrancyGuard {
     using SafeERC20 for IERC20;
     uint8 public constant ALPHA = 0;
-    uint8 public constant CORE = 1;
-    uint8 public constant PRIME = 2;
+    uint8 public constant PRIME = 1;
     uint256 public constant BPS = 10_000;
     uint256 public constant SCALE_F = 1e9;
     uint256 public constant YEAR = 365 days;
@@ -27,13 +26,11 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     uint256 public constant MAX_ACCOUNTING = type(uint128).max;
     uint256 public constant feeBps = 1000;
     uint256 public constant primeAprBps = 365;
-    uint256 public constant coreAprBps = 730;
-    uint256 public constant minPrimeSupportBps = 5000;
-    uint256 public constant minAlphaWeightBps = 1200;
-    string public constant ABI_VERSION = "1-draft-idle";
+    uint256 public constant minAlphaWeightBps = 5000;
+    string public constant ABI_VERSION = "2-draft-two-tranche-idle";
 
     IERC20 public immutable asset;
-    TrancheShare[3] public shares;
+    TrancheShare[2] public shares;
     DepositEscrow public immutable depositEscrow;
     QueuedShareEscrow public immutable queuedShareEscrow;
     ClaimEscrow public immutable claimEscrow;
@@ -41,13 +38,13 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     address public pendingGovernance;
     uint256 public governanceReadyAt;
     mapping(address => bool) public allowedBatcher;
-    address[3] public depositBatchers;
-    address[3] public redeemBatchers;
-    address[3] public nextDepositBatchers;
-    address[3] public nextRedeemBatchers;
+    address[2] public depositBatchers;
+    address[2] public redeemBatchers;
+    address[2] public nextDepositBatchers;
+    address[2] public nextRedeemBatchers;
     mapping(address => bool) public depositOutstanding;
     mapping(address => bool) public redeemOutstanding;
-    uint256[3] public trancheAssets;
+    uint256[2] public trancheAssets;
     uint256 public baseline;
     uint256 public unpaidFees;
     uint256 public lossCarryforward;
@@ -63,11 +60,11 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
 
     struct Deposit { address batcher; uint256 amount; uint256 minShares; bool submitted; }
     struct Redeem { address batcher; uint256 amount; bool submitted; }
-    Deposit[3] public deposits;
-    Redeem[3] public redeems;
+    Deposit[2] public deposits;
+    Redeem[2] public redeems;
     struct Snapshot {
-        uint256[3] assets;
-        uint256[3] supply;
+        uint256[2] assets;
+        uint256[2] supply;
         uint256 gross;
         uint256 net;
         uint256 fees;
@@ -85,7 +82,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     error AccountingLimit();
     event IntakePaused(bool paused);
     event BatcherAuthorization(address indexed batcher, bool allowed);
-    event BatchersScheduled(uint256 indexed effectiveEpoch, address[3] deposits, address[3] redeems);
+    event BatchersScheduled(uint256 indexed effectiveEpoch, address[2] deposits, address[2] redeems);
     event DepositRequested(uint256 indexed epoch, uint8 indexed tranche, address indexed batcher, uint256 amount, uint256 minShares);
     event RedeemRequested(uint256 indexed epoch, uint8 indexed tranche, address indexed batcher, uint256 amount);
     event RequestCanceled(uint256 indexed epoch, uint8 indexed tranche, address indexed batcher, bool deposit);
@@ -99,16 +96,15 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     modifier onlyGovernance() { if (msg.sender != governance) revert Unauthorized(); _; }
     modifier open() { if (phase != Phase.Open) revert InvalidState(); _; }
 
-    constructor(IERC20 asset_, address[3] memory batchers) {
+    constructor(IERC20 asset_, address[2] memory batchers) {
         if (address(asset_).code.length == 0 || IERC20Metadata(address(asset_)).decimals() != 18) revert InvalidRequest();
         _checkBatchers(batchers);
         asset = asset_;
         governance = msg.sender;
         shares[0] = new TrancheShare("Ephirum Alpha", "eALPHA");
-        shares[1] = new TrancheShare("Ephirum Core", "eCORE");
-        shares[2] = new TrancheShare("Ephirum Prime", "ePRIME");
-        IERC20[3] memory tokens;
-        for (uint8 t; t < 3; ++t) {
+        shares[1] = new TrancheShare("Ephirum Prime", "ePRIME");
+        IERC20[2] memory tokens;
+        for (uint8 t; t < 2; ++t) {
             tokens[t] = IERC20(address(shares[t]));
             allowedBatcher[batchers[t]] = true;
         }
@@ -123,8 +119,8 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         lastFinalizedAt = block.timestamp;
     }
 
-    function _checkBatchers(address[3] memory b) private pure {
-        for (uint8 i; i < 3; ++i) {
+    function _checkBatchers(address[2] memory b) private pure {
+        for (uint8 i; i < 2; ++i) {
             if (b[i] == address(0)) revert InvalidRequest();
             for (uint8 j; j < i; ++j) if (b[i] == b[j]) revert InvalidRequest();
         }
@@ -135,7 +131,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit BatcherAuthorization(batcher, allowed);
     }
     /// @notice Assignments are frozen for this epoch, even before its first request.
-    function scheduleBatchers(address[3] calldata deposit_, address[3] calldata redeem_) external onlyGovernance open {
+    function scheduleBatchers(address[2] calldata deposit_, address[2] calldata redeem_) external onlyGovernance open {
         _checkBatchers(deposit_); _checkBatchers(redeem_);
         nextDepositBatchers = deposit_; nextRedeemBatchers = redeem_;
         emit BatchersScheduled(epoch + 1, deposit_, redeem_);
@@ -156,7 +152,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit GovernanceAccepted(msg.sender);
     }
     function requestDeposit(uint8 t, uint256 amount, uint256 minimum) external override nonReentrant open {
-        if (paused || recoveryMode || t >= 3 || amount == 0) revert InvalidRequest();
+        if (paused || recoveryMode || t >= 2 || amount == 0) revert InvalidRequest();
         if (!allowedBatcher[msg.sender] || depositBatchers[t] != msg.sender) revert Unauthorized();
         if (deposits[t].submitted || depositOutstanding[msg.sender]) revert InvalidState();
         if (amount > MAX_ACCOUNTING - pendingAssets) revert AccountingLimit();
@@ -171,7 +167,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit DepositRequested(epoch, t, msg.sender, amount, minimum);
     }
     function requestRedeem(uint8 t, uint256 amount) external override nonReentrant open {
-        if (paused || t >= 3 || amount == 0) revert InvalidRequest();
+        if (paused || t >= 2 || amount == 0) revert InvalidRequest();
         if (!allowedBatcher[msg.sender] || redeemBatchers[t] != msg.sender) revert Unauthorized();
         if (redeems[t].submitted || redeemOutstanding[msg.sender]) revert InvalidState();
         if (amount > shares[t].totalSupply()) revert InvalidRequest();
@@ -184,7 +180,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit RedeemRequested(epoch, t, msg.sender, amount);
     }
     function cancelDeposit(uint8 t) external override nonReentrant open {
-        if (t >= 3) revert InvalidRequest();
+        if (t >= 2) revert InvalidRequest();
         Deposit storage d = deposits[t];
         if (d.batcher != msg.sender) revert Unauthorized();
         if (d.amount == 0) revert InvalidRequest();
@@ -193,7 +189,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit RequestCanceled(epoch, t, msg.sender, true);
     }
     function cancelRedeem(uint8 t) external override nonReentrant open {
-        if (t >= 3) revert InvalidRequest();
+        if (t >= 2) revert InvalidRequest();
         Redeem storage r = redeems[t];
         if (r.batcher != msg.sender) revert Unauthorized();
         if (r.amount == 0) revert InvalidRequest();
@@ -219,12 +215,12 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     }
     function _ackDeposit(address account) private {
         if (depositEscrow.refundCredit(account) != 0) return;
-        for (uint8 t; t < 3; ++t) if (claimEscrow.shareCredit(t, account) != 0) return;
+        for (uint8 t; t < 2; ++t) if (claimEscrow.shareCredit(t, account) != 0) return;
         depositOutstanding[account] = false;
     }
     function _ackRedeem(address account) private {
         if (claimEscrow.usdcCredit(account) != 0) return;
-        for (uint8 t; t < 3; ++t) if (queuedShareEscrow.unfilled(t, account) != 0) return;
+        for (uint8 t; t < 2; ++t) if (queuedShareEscrow.unfilled(t, account) != 0) return;
         redeemOutstanding[account] = false;
     }
     function grossActiveAssets() public view returns (uint256) {
@@ -233,15 +229,15 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         return cash - terminalReserve;
     }
     function frozenClose() external view returns (Snapshot memory) { return frozen; }
-    function _total(uint256[3] memory a) private pure returns (uint256) { return a[0] + a[1] + a[2]; }
-    function _compliant(uint256[3] memory a) private pure returns (bool) {
+    function _total(uint256[2] memory a) private pure returns (uint256) { return a[0] + a[1]; }
+    function _compliant(uint256[2] memory a) private pure returns (bool) {
         uint256 total = _total(a);
-        return (a[0] + a[1]) * BPS >= minPrimeSupportBps * total && a[0] * BPS >= minAlphaWeightBps * total;
+        return a[0] * BPS >= minAlphaWeightBps * total;
     }
     /// @notice Unsolicited surplus after all holders exit is excluded, never gifted to a new depositor.
     function quarantineTerminalSurplus() external open {
         if (baseline != 0) revert InvalidState();
-        for (uint8 t; t < 3; ++t) if (shares[t].totalSupply() != 0) revert InvalidState();
+        for (uint8 t; t < 2; ++t) if (shares[t].totalSupply() != 0) revert InvalidState();
         uint256 gross = grossActiveAssets();
         uint256 surplus = gross > unpaidFees ? gross - unpaidFees : 0;
         terminalReserve += surplus;
@@ -257,7 +253,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         s.markedAt = block.timestamp;
         uint256 markedNet = s.gross - s.fees;
         uint256 live;
-        for (uint8 t; t < 3; ++t) {
+        for (uint8 t; t < 2; ++t) {
             s.assets[t] = trancheAssets[t];
             s.supply[t] = shares[t].totalSupply();
             if (s.supply[t] != 0) ++live;
@@ -268,7 +264,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             // Pooled carryforward is bounded too; fail closed before a uint256 overflow.
             if (loss > MAX_ACCOUNTING - s.loss) revert AccountingLimit();
             s.loss += loss;
-            for (uint8 t; t < 3; ++t) {
+            for (uint8 t; t < 2; ++t) {
                 uint256 absorbed = Math.min(loss, s.assets[t]);
                 s.assets[t] -= absorbed; loss -= absorbed;
             }
@@ -280,14 +276,11 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             s.fees += s.newFee;
             uint256 gain = profit - s.newFee;
             uint256 elapsed = block.timestamp - lastFinalizedAt;
-            for (uint8 i; i < 2; ++i) {
-                uint8 t = 2 - i;
-                uint256 apr = t == PRIME ? primeAprBps : coreAprBps;
-                uint256 target = Math.mulDiv(trancheAssets[t], apr * elapsed, BPS * YEAR);
-                uint256 allocated = s.supply[t] == 0 ? 0 : Math.min(gain, target);
-                s.assets[t] += allocated; gain -= allocated;
-            }
-            for (uint8 t; t < 3; ++t) if (s.supply[t] != 0) { s.assets[t] += gain; break; }
+            uint256 target = Math.mulDiv(trancheAssets[PRIME], primeAprBps * elapsed, BPS * YEAR);
+            uint256 allocated = s.supply[PRIME] == 0 ? 0 : Math.min(gain, target);
+            s.assets[PRIME] += allocated;
+            gain -= allocated;
+            for (uint8 t; t < 2; ++t) if (s.supply[t] != 0) { s.assets[t] += gain; break; }
         }
         s.net = s.gross - s.fees;
         s.recovery = !_compliant(s.assets);
@@ -297,25 +290,20 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         phase = Phase.Sealed;
         emit CloseSealed(epoch, s.gross, s.recovery);
     }
-    function _floor(Snapshot memory s, uint8 i) private pure returns (uint256 numerator, uint256 denominator) {
-        uint256 r = i == 0 ? s.assets[0] + s.assets[1] : s.assets[0];
-        uint256 bps = i == 0 ? minPrimeSupportBps : minAlphaWeightBps;
-        if (s.recovery && s.net != 0 && r * BPS < bps * s.net) return (r, s.net);
-        return (bps, BPS);
+    function _floor(Snapshot memory s) private pure returns (uint256 numerator, uint256 denominator) {
+        uint256 alpha = s.assets[ALPHA];
+        if (s.recovery && s.net != 0 && alpha * BPS < minAlphaWeightBps * s.net) return (alpha, s.net);
+        return (minAlphaWeightBps, BPS);
     }
-    function _covered(Snapshot memory s, uint256[3] memory a) private pure returns (bool) {
-        for (uint8 i; i < 2; ++i) {
-            (uint256 n, uint256 d) = _floor(s, i);
-            uint256 r = i == 0 ? a[0] + a[1] : a[0];
-            if (r * d < n * _total(a)) return false;
-        }
-        return true;
+    function _covered(Snapshot memory s, uint256[2] memory a) private pure returns (bool) {
+        (uint256 n, uint256 d) = _floor(s);
+        return a[ALPHA] * d >= n * _total(a);
     }
     function _quote(Snapshot memory s, uint256 f) private view returns (
-        uint256[3] memory burned, uint256[3] memory payouts, uint256[3] memory remaining
+        uint256[2] memory burned, uint256[2] memory payouts, uint256[2] memory remaining
     ) {
-        for (uint8 t; t < 3; ++t) remaining[t] = s.assets[t];
-        for (uint8 t; t < 3; ++t) {
+        for (uint8 t; t < 2; ++t) remaining[t] = s.assets[t];
+        for (uint8 t; t < 2; ++t) {
             // Zero-NAV policy: preserve shares until coordinated burn/recovery policy exists.
             if (s.assets[t] == 0 || s.supply[t] == 0) continue;
             burned[t] = Math.mulDiv(redeems[t].amount, f, SCALE_F);
@@ -323,29 +311,27 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             remaining[t] -= payouts[t];
         }
     }
-    function _bound(Snapshot memory s, uint256[3] memory full, uint256 requested, uint8 i) private pure returns (uint256) {
-        (uint256 n, uint256 d) = _floor(s, i);
-        uint256 r = i == 0 ? s.assets[0] + s.assets[1] : s.assets[0];
-        uint256 x = i == 0 ? full[0] + full[1] : full[0];
-        uint256 lhs = r * d;
+    function _bound(Snapshot memory s, uint256[2] memory full, uint256 requested) private pure returns (uint256) {
+        (uint256 n, uint256 d) = _floor(s);
+        uint256 lhs = s.assets[ALPHA] * d;
         uint256 rhs = n * s.net;
         if (lhs < rhs) return 0;
-        uint256 left = x * d;
+        uint256 left = full[ALPHA] * d;
         uint256 right = n * requested;
         if (left <= right || lhs - rhs >= left - right) return SCALE_F;
         return Math.mulDiv(lhs - rhs, SCALE_F, left - right);
     }
     function _plan(Snapshot memory s) private view returns (uint256 f) {
-        uint256[3] memory full;
-        for (uint8 t; t < 3; ++t) if (s.assets[t] != 0 && s.supply[t] != 0)
+        uint256[2] memory full;
+        for (uint8 t; t < 2; ++t) if (s.assets[t] != 0 && s.supply[t] != 0)
             full[t] = Math.mulDiv(redeems[t].amount, s.assets[t], s.supply[t]);
         uint256 requested = _total(full);
         if (requested == 0) return 0;
         uint256 gross = grossActiveAssets();
         uint256 cash = gross > s.fees ? gross - s.fees : 0;
         f = cash >= requested ? SCALE_F : Math.mulDiv(cash, SCALE_F, requested);
-        for (uint8 i; i < 2; ++i) f = Math.min(f, _bound(s, full, requested, i));
-        (, uint256[3] memory payouts, uint256[3] memory remaining) = _quote(s, f);
+        f = Math.min(f, _bound(s, full, requested));
+        (, uint256[2] memory payouts, uint256[2] memory remaining) = _quote(s, f);
         if (_total(payouts) > cash || !_covered(s, remaining)) {
             f /= 2;
             (, payouts, remaining) = _quote(s, f);
@@ -370,7 +356,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit CloseAborted(epoch);
     }
     function _finalize(Snapshot memory s) private {
-        (uint256[3] memory burned, uint256[3] memory payouts, uint256[3] memory remaining) = _quote(s, fillFraction);
+        (uint256[2] memory burned, uint256[2] memory payouts, uint256[2] memory remaining) = _quote(s, fillFraction);
         uint256 funded = _total(payouts);
         if (grossActiveAssets() < s.fees + funded) revert InvalidState();
         if (funded != 0) {
@@ -379,7 +365,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             asset.safeTransfer(address(claimEscrow), funded);
             if (asset.balanceOf(address(claimEscrow)) - beforeBalance != funded || beforeOwn - asset.balanceOf(address(this)) != funded) revert InvalidRequest();
         }
-        for (uint8 t; t < 3; ++t) {
+        for (uint8 t; t < 2; ++t) {
             Redeem memory r = redeems[t];
             if (r.amount == 0) continue;
             // Funding is already in segregated custody before any burn.
@@ -395,7 +381,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             emit RedeemSettled(epoch, t, burned[t], payouts[t], unfilled);
         }
         uint256 accepted;
-        for (uint8 t; t < 3; ++t) {
+        for (uint8 t; t < 2; ++t) {
             Deposit memory d = deposits[t];
             if (d.amount == 0) continue;
             uint256 minted;

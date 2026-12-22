@@ -13,8 +13,8 @@ describe('Solidity versus independent BigInt reference', function () {
       const original = Object.fromEntries(order.map((t, i) => [t, { assets: seedAmounts[i], shares: seedAmounts[i] }]));
       const requested = order.map((t, i) => next(seedAmounts[i] / U) * U + next(7n));
       const deposits = Object.fromEntries(order.map(t => [t, { amount: next(300n) * U + next(3n), minShares: next(400n) * U }]));
-      // Submit in varying order; economic admission must always use Alpha -> Core -> Prime.
-      for (const t of scenario % 2 ? [2, 0, 1] : [1, 2, 0]) {
+      // Submit in varying order; economic admission must always use Alpha -> Prime.
+      for (const t of scenario % 2 ? [1, 0] : [0, 1]) {
         if (deposits[order[t]].amount) await requestDeposit(c, t, deposits[order[t]].amount, deposits[order[t]].minShares);
         if (requested[t]) await requestRedeem(c, t, requested[t]);
       }
@@ -25,7 +25,7 @@ describe('Solidity versus independent BigInt reference', function () {
       const snapshot = await c.vault.frozenClose();
       const mark = markTranches({ ledger: original, grossAssets: gross, unpaidFees: 0n, lossCarryforward: 0n,
         elapsedSeconds: snapshot.markedAt - oldTime, ...pilot });
-      for (let i = 0; i < 3; i++) assert.equal(snapshot.assets[i], mark.assets[order[i]], `mark ${scenario}/${i}`);
+      for (let i = 0; i < 2; i++) assert.equal(snapshot.assets[i], mark.assets[order[i]], `mark ${scenario}/${i}`);
       const frozen = Object.fromEntries(order.map(t => [t, { ...original[t], assets: mark.assets[t] }]));
       const expected = settleEpoch({ ledger: frozen, idleCash: gross, unpaidFees: mark.unpaidFees, coverage: pilot,
         recovery: snapshot.recovery, redeems: Object.fromEntries(order.map((t, i) => [t, requested[i]])), deposits });
@@ -34,7 +34,7 @@ describe('Solidity versus independent BigInt reference', function () {
       assert.equal(await c.vault.baseline(), expected.nextBaseline, `baseline ${scenario}`);
       assert.equal(await c.vault.unpaidFees(), mark.unpaidFees);
       assert.equal(await c.vault.lossCarryforward(), mark.lossCarryforward);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 2; i++) {
         const t = order[i], address = c.batchers[i].address;
         assert.equal(await c.vault.trancheAssets(i), expected.assets[t], `assets ${scenario}/${t}`);
         assert.equal(await c.shares[i].totalSupply(), expected.supply[t], `supply ${scenario}/${t}`);

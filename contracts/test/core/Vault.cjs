@@ -1,25 +1,25 @@
 const assert = require('node:assert/strict');
 const { ethers, network, artifacts } = require('hardhat');
 const U = 10n ** 18n, WEEK = 7 * 86400, YEAR = 365 * 86400;
-const seedAmounts = [15000n * U, 45000n * U, 40000n * U];
+const seedAmounts = [60000n * U, 40000n * U];
 async function at(time) {
   const block = await ethers.provider.getBlock('latest');
   await network.provider.send('evm_setNextBlockTimestamp', [Math.max(Number(time), block.timestamp + 1)]);
 }
 async function setup(seed = false) {
   const [gov, ...rest] = await ethers.getSigners();
-  const batchers = rest.slice(0, 3), stranger = rest[3], replacement = rest[4];
+  const batchers = rest.slice(0, 2), stranger = rest[2], replacement = rest[3];
   const token = await ethers.deployContract('CoreTestAsset');
   const vault = await ethers.deployContract('EphirumVault', [token.target, batchers.map(s => s.address)]);
-  const shares = await Promise.all([0, 1, 2].map(async t => ethers.getContractAt('TrancheShare', await vault.shares(t))));
+  const shares = await Promise.all([0, 1].map(async t => ethers.getContractAt('TrancheShare', await vault.shares(t))));
   const deposit = await ethers.getContractAt('DepositEscrow', await vault.depositEscrow());
   const queue = await ethers.getContractAt('QueuedShareEscrow', await vault.queuedShareEscrow());
   const claim = await ethers.getContractAt('ClaimEscrow', await vault.claimEscrow());
   const c = { gov, batchers, stranger, replacement, token, vault, shares, deposit, queue, claim };
   if (seed) {
-    for (let t = 0; t < 3; t++) await requestDeposit(c, t, seedAmounts[t]);
+    for (let t = 0; t < 2; t++) await requestDeposit(c, t, seedAmounts[t]);
     await close(c);
-    for (let t = 0; t < 3; t++) await vault.connect(batchers[t]).claimDepositShares(t, batchers[t].address);
+    for (let t = 0; t < 2; t++) await vault.connect(batchers[t]).claimDepositShares(t, batchers[t].address);
   }
   return c;
 }
@@ -46,7 +46,7 @@ function events(v, receipt, name) {
 async function backing(c) {
   assert.equal(await c.token.balanceOf(c.deposit.target), await c.deposit.totalObligation());
   assert.equal(await c.token.balanceOf(c.claim.target), await c.claim.totalUSDC());
-  for (let t = 0; t < 3; t++) {
+  for (let t = 0; t < 2; t++) {
     assert.equal(await c.shares[t].balanceOf(c.queue.target), await c.queue.totalObligation(t));
     assert.equal(await c.shares[t].balanceOf(c.claim.target), await c.claim.totalShares(t));
   }
@@ -56,7 +56,7 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
   it('deploys below EIP-170; shares transfer and restrict issuance to their vault', async function () {
     const c = await setup(true);
     assert.ok(((await artifacts.readArtifact('EphirumVault')).deployedBytecode.length - 2) / 2 <= 24576);
-    for (let t = 0; t < 3; t++) {
+    for (let t = 0; t < 2; t++) {
       assert.equal(await c.shares[t].decimals(), 18n);
       assert.equal(await c.shares[t].vault(), c.vault.target);
       assert.equal(await c.shares[t].totalSupply(), seedAmounts[t]);
@@ -71,14 +71,14 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     const c = await setup();
     await assert.rejects(c.vault.connect(c.stranger).requestDeposit(0, 1n, 0n));
     await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(0, 1n, 0n));
-    for (let t = 0; t < 3; t++) await requestDeposit(c, t, seedAmounts[t]);
+    for (let t = 0; t < 2; t++) await requestDeposit(c, t, seedAmounts[t]);
     assert.equal(await c.vault.grossActiveAssets(), 0n);
     assert.equal(await c.vault.pendingAssets(), 100000n * U);
     await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(0, 1n, 0n));
     const receipt = await close(c);
-    assert.equal(events(c.vault, receipt, 'DepositSettled').length, 3);
+    assert.equal(events(c.vault, receipt, 'DepositSettled').length, 2);
     assert.equal(events(c.vault, receipt, 'EpochClosed').length, 1);
-    for (let t = 0; t < 3; t++) {
+    for (let t = 0; t < 2; t++) {
       assert.equal(await c.shares[t].balanceOf(c.batchers[t].address), 0n);
       await assert.rejects(c.vault.connect(c.stranger).claimDepositShares(t, c.stranger.address));
       await assert.rejects(c.vault.connect(c.batchers[t]).claimDepositShares(t, ethers.ZeroAddress));
@@ -114,12 +114,12 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     assert.equal(await c.shares[1].totalSupply(), seedAmounts[1]);
     await backing(c);
   });
-  it('fully redeems three tranches, funds claims before burning and pays once without reporting', async function () {
+  it('fully redeems two tranches, funds claims before burning and pays once without reporting', async function () {
     const c = await setup(true);
-    for (let t = 0; t < 3; t++) await requestRedeem(c, t, seedAmounts[t]);
+    for (let t = 0; t < 2; t++) await requestRedeem(c, t, seedAmounts[t]);
     assert.equal(await c.shares[0].totalSupply(), seedAmounts[0]);
     const receipt = await close(c);
-    assert.equal(events(c.vault, receipt, 'RedeemSettled').length, 3);
+    assert.equal(events(c.vault, receipt, 'RedeemSettled').length, 2);
     const funding = receipt.logs.find(l => l.address === c.token.target &&
       c.token.interface.parseLog(l)?.args.to === c.claim.target);
     assert.ok(funding, 'claim funding transfer exists');
@@ -132,7 +132,7 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     assert.equal(await c.vault.baseline(), 0n);
     assert.equal(await c.token.balanceOf(c.claim.target), 100000n * U);
     await c.vault.setPaused(true);
-    for (let t = 0; t < 3; t++) {
+    for (let t = 0; t < 2; t++) {
       assert.equal(await c.shares[t].totalSupply(), 0n);
       assert.equal(await c.claim.usdcCredit(c.batchers[t].address), seedAmounts[t]);
       await c.vault.setBatcher(c.batchers[t].address, false);
@@ -152,7 +152,7 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     await assert.rejects(requestRedeem(c, 0, 1n));
     await c.vault.connect(c.batchers[0]).claimUnfilledShares(0, c.batchers[0].address);
     assert.equal(await c.vault.redeemOutstanding(c.batchers[0].address), false);
-    assert.ok(await c.vault.trancheAssets(0) * 10000n >= await c.vault.baseline() * 1200n);
+    assert.ok(await c.vault.trancheAssets(0) * 10000n >= await c.vault.baseline() * 5000n);
     await backing(c);
   });
   it('marks annual pilot gains and collects fees without creating an artificial loss', async function () {
@@ -161,8 +161,8 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     await c.vault.beginClose(); await c.vault.advanceClose(); await c.vault.advanceClose();
     assert.equal(await c.vault.unpaidFees(), 400n * U);
     assert.equal(await c.vault.baseline(), 103600n * U);
-    assert.equal(await c.vault.trancheAssets(2), 41460n * U);
-    assert.equal(await c.vault.trancheAssets(1), 47140n * U);
+    assert.equal(await c.vault.trancheAssets(1), 41460n * U);
+    assert.equal(await c.vault.trancheAssets(0), 62140n * U);
     await c.vault.collectFees(400n * U, c.gov.address); await close(c);
     assert.equal(await c.vault.lossCarryforward(), 0n);
     assert.equal(await c.vault.baseline(), 103600n * U);
@@ -170,9 +170,9 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
   });
   it('absorbs losses junior-first, preserves zero-NAV shares and recovers losses fee-free', async function () {
     const c = await setup(true); await requestDeposit(c, 0, U);
-    await c.token.burn(c.vault.target, 18000n * U); await close(c);
-    for (const [t, a] of [[0, 0n], [1, 42000n * U], [2, 40000n * U]]) assert.equal(await c.vault.trancheAssets(t), a);
-    assert.equal(await c.vault.lossCarryforward(), 18000n * U);
+    await c.token.burn(c.vault.target, 65000n * U); await close(c);
+    for (const [t, a] of [[0, 0n], [1, 35000n * U]]) assert.equal(await c.vault.trancheAssets(t), a);
+    assert.equal(await c.vault.lossCarryforward(), 65000n * U);
     assert.equal(await c.vault.recoveryMode(), true);
     assert.equal(await c.deposit.refundCredit(c.batchers[0].address), U);
     await assert.rejects(requestDeposit(c, 1, U));
@@ -180,7 +180,7 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     assert.equal(await c.claim.usdcCredit(c.batchers[0].address), 0n);
     assert.equal(await c.queue.unfilled(0, c.batchers[0].address), seedAmounts[0]);
     await c.vault.connect(c.batchers[0]).claimUnfilledShares(0, c.batchers[0].address);
-    await c.token.mint(c.vault.target, 18000n * U); await close(c);
+    await c.token.mint(c.vault.target, 65000n * U); await close(c);
     assert.equal(await c.vault.lossCarryforward(), 0n);
     assert.equal(await c.vault.unpaidFees(), 0n);
     await backing(c);
@@ -196,47 +196,47 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     assert.equal(await c.vault.baseline(), 1000n * U);
   });
   it('freezes intake/prices, resumes permissionlessly, aborts unfunded closes and preserves late donations', async function () {
-    const c = await setup(true); await requestRedeem(c, 2, U); await seal(c);
+    const c = await setup(true); await requestRedeem(c, 1, U); await seal(c);
     await assert.rejects(c.vault.collectFees(1n, c.gov.address));
-    await assert.rejects(c.vault.connect(c.batchers[2]).cancelRedeem(2));
+    await assert.rejects(c.vault.connect(c.batchers[1]).cancelRedeem(1));
     await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(0, 1n, 0n));
     await assert.rejects(c.vault.connect(c.stranger).abortClose());
     await c.vault.advanceClose(); await c.vault.abortClose();
-    assert.equal(await c.shares[2].totalSupply(), seedAmounts[2]);
-    assert.equal(await c.queue.queued(2, c.batchers[2].address), U);
+    assert.equal(await c.shares[1].totalSupply(), seedAmounts[1]);
+    assert.equal(await c.queue.queued(1, c.batchers[1].address), U);
     await seal(c); await c.vault.advanceClose(); await c.token.mint(c.vault.target, 123n);
     await c.vault.connect(c.stranger).advanceClose();
-    assert.equal(await c.claim.usdcCredit(c.batchers[2].address), U);
+    assert.equal(await c.claim.usdcCredit(c.batchers[1].address), U);
     assert.equal(await c.vault.baseline(), 99999n * U);
     await assert.rejects(c.vault.abortClose()); await backing(c);
   });
   it('keeps failed settlement atomic and permits timeout cancellation', async function () {
-    const c = await setup(true); await requestRedeem(c, 2, U); await seal(c); await c.vault.advanceClose();
+    const c = await setup(true); await requestRedeem(c, 1, U); await seal(c); await c.vault.advanceClose();
     await c.token.configure(false, true, ethers.ZeroAddress, '0x');
     await assert.rejects(c.vault.advanceClose());
-    assert.equal(await c.shares[2].totalSupply(), seedAmounts[2]);
-    assert.equal(await c.claim.usdcCredit(c.batchers[2].address), 0n);
+    assert.equal(await c.shares[1].totalSupply(), seedAmounts[1]);
+    assert.equal(await c.claim.usdcCredit(c.batchers[1].address), 0n);
     assert.equal(await c.vault.phase(), 2n);
     await at(Number(await c.vault.closeStartedAt()) + 86400); await c.vault.connect(c.stranger).abortClose();
     await c.token.configure(false, false, ethers.ZeroAddress, '0x');
-    await c.vault.connect(c.batchers[2]).cancelRedeem(2);
-    await c.vault.connect(c.batchers[2]).claimUnfilledShares(2, c.batchers[2].address); await backing(c);
+    await c.vault.connect(c.batchers[1]).cancelRedeem(1);
+    await c.vault.connect(c.batchers[1]).claimUnfilledShares(1, c.batchers[1].address); await backing(c);
   });
   it('rejects taxed transfers and reentrancy without consuming claims', async function () {
     const c = await setup(true); await c.token.configure(true, false, ethers.ZeroAddress, '0x');
     await assert.rejects(requestDeposit(c, 0, U)); assert.equal(await c.vault.pendingAssets(), 0n);
     await c.token.configure(false, false, ethers.ZeroAddress, '0x');
-    await requestRedeem(c, 2, U); await close(c);
+    await requestRedeem(c, 1, U); await close(c);
     await c.token.configure(true, false, ethers.ZeroAddress, '0x');
-    await assert.rejects(c.vault.connect(c.batchers[2]).claimUSDC(c.batchers[2].address));
-    assert.equal(await c.claim.usdcCredit(c.batchers[2].address), U);
+    await assert.rejects(c.vault.connect(c.batchers[1]).claimUSDC(c.batchers[1].address));
+    assert.equal(await c.claim.usdcCredit(c.batchers[1].address), U);
     await c.token.configure(false, false, c.vault.target, c.vault.interface.encodeFunctionData('claimUSDC', [c.stranger.address]));
-    await c.vault.connect(c.batchers[2]).claimUSDC(c.batchers[2].address);
+    await c.vault.connect(c.batchers[1]).claimUSDC(c.batchers[1].address);
     assert.equal(await c.token.callbackSucceeded(), false); await backing(c);
   });
   it('rotates assignments next epoch while preserving revoked batcher deliveries', async function () {
     const c = await setup(); await requestDeposit(c, 0, U);
-    const next = [c.replacement.address, c.batchers[1].address, c.batchers[2].address];
+    const next = [c.replacement.address, c.batchers[1].address];
     await assert.rejects(c.vault.connect(c.stranger).setBatcher(c.stranger.address, true));
     await c.vault.setBatcher(c.replacement.address, true); await c.vault.scheduleBatchers(next, next);
     assert.equal(await c.vault.depositBatchers(0), c.batchers[0].address);
@@ -247,11 +247,11 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     assert.equal(await c.shares[0].balanceOf(c.batchers[0].address), U);
   });
   it('quarantines terminal donations without mixing old claims into new seed NAV', async function () {
-    const c = await setup(true); for (let t = 0; t < 3; t++) await requestRedeem(c, t, seedAmounts[t]);
+    const c = await setup(true); for (let t = 0; t < 2; t++) await requestRedeem(c, t, seedAmounts[t]);
     await close(c); await c.token.mint(c.vault.target, 7n);
     await at(Number(await c.vault.openedAt()) + WEEK); await assert.rejects(c.vault.beginClose());
     await c.vault.quarantineTerminalSurplus(); assert.equal(await c.vault.terminalReserve(), 7n);
-    for (let t = 0; t < 3; t++) await requestDeposit(c, t, seedAmounts[t]); await close(c);
+    for (let t = 0; t < 2; t++) await requestDeposit(c, t, seedAmounts[t]); await close(c);
     assert.equal(await c.vault.baseline(), 100000n * U);
     assert.equal(await c.vault.grossActiveAssets(), 100000n * U); await backing(c);
   });
@@ -259,8 +259,8 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     const c = await setup(), b = c.batchers.map(x => x.address);
     const six = await ethers.deployContract('SixDecimalTestAsset');
     await assert.rejects(ethers.deployContract('EphirumVault', [six.target, b]));
-    await assert.rejects(ethers.deployContract('EphirumVault', [c.token.target, [b[0], b[0], b[2]]]));
-    for (const [t, a] of [[3, 1n], [0, 0n]]) await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(t, a, 0));
+    await assert.rejects(ethers.deployContract('EphirumVault', [c.token.target, [b[0], b[0]]]));
+    for (const [t, a] of [[2, 1n], [0, 0n]]) await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(t, a, 0));
     await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(0, 1n << 128n, 0));
     await assert.rejects(c.vault.beginClose()); await assert.rejects(c.vault.advanceClose());
     await assert.rejects(c.vault.connect(c.stranger).setPaused(true));

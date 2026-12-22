@@ -1,10 +1,12 @@
 # Person B — Zama Confidentiality Layer, Router, Keeper, Indexer & Frontend
 
-Ephirum v1 engineering specification. Target: BNB Smart Chain Testnet, chain ID **97**. Person A owns core/math/adapters/reporting and coordinates shared integration. Person B works in a separate branch and checkout/worktree. This document describes targets, not implemented or verified deployments. Read `AGENTS.md` and the refreshed `graphify-out/GRAPH_REPORT.md` first.
+Ephirum v2 two-tranche engineering specification. Target: BNB Smart Chain Testnet, chain ID **97**. Person A owns core/math/adapters/reporting and coordinates shared integration. Person B works in a separate branch and checkout/worktree. This document describes targets, not implemented or verified deployments. Read `AGENTS.md` and the refreshed `graphify-out/GRAPH_REPORT.md` first.
+
+> User-approved revision: only Alpha and Prime, with a 50% Alpha backing floor. This updates the shared specification; Person B still owns and must migrate its code. No consumer compatibility is implied.
 
 ## 1. Mission & Scope
 
-Build Zama Protocol **FHEVM / ERC-7984** wrappers `cUSDC`, `cAlpha`, `cCore`, `cPrime`; three `EphirumDepositBatcher` contracts; three custom dual-rate `EphirumRedeemBatcher` contracts supporting partial fills, `f == 0` cancellation/re-wrap and `1e12` dust tracking; and `VaultBatcherConfidentialRouter` with ordered `[Alpha, Core, Prime]` encrypted-zero decoy legs.
+Build Zama Protocol **FHEVM / ERC-7984** wrappers `cUSDC`, `cAlpha`, `cPrime`; two `EphirumDepositBatcher` contracts; two custom dual-rate `EphirumRedeemBatcher` contracts supporting partial fills, `f == 0` cancellation/re-wrap and `1e12` dust tracking; and `VaultBatcherConfidentialRouter` with ordered `[Alpha, Prime]` encrypted-zero decoy legs.
 
 Build the TypeScript/`viem` keeper, finality-aware PostgreSQL indexer (optional Goldsky `zama.decrypted_transfers`), and React + `wagmi` + `@zama-fhe/react-sdk/vaults` UI. Use maintained Zama/OpenZeppelin components with pinned, verified imports. The keeper orchestrates; Person A's vault owns economic decisions. Reporting is Person A's independent service.
 
@@ -42,7 +44,7 @@ Use a separate branch/worktree, local Graphify cache, generated output paths, se
 
 ## 3. Locked Handoff Dependency (`IEphirumVault.sol`)
 
-Proposed ABI v1; freeze with Person A on Day 1. Constants: `ALPHA = 0`, `CORE = 1`, `PRIME = 2`, all plaintext amounts 18 decimals, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. The implementation exposes constants; no Solidity interface state variables.
+Proposed ABI v2; freeze with Person A on Day 1. Constants: `ALPHA = 0`, `PRIME = 1`, all plaintext amounts 18 decimals, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. The implementation exposes constants; no Solidity interface state variables.
 
 Batchers ONLY request/pull through this agreed interface and consume its authoritative settlement events:
 
@@ -70,11 +72,11 @@ interface IEphirumVault {
 }
 ```
 
-`setBatcher` is governance-only, not a batcher/keeper call. Person A authorizes the six batchers through coordinated deployment configuration. Person A must freeze one deposit and one redeem batcher per tranche/epoch so the above events identify a unique batch. No multiple submissions for one tranche/direction/epoch. No next submission before previous deliveries are fully pulled because pull calls have no epoch parameter. Revocation must preserve existing credits.
+`setBatcher` is governance-only, not a batcher/keeper call. Person A authorizes the four batchers through coordinated deployment configuration. Person A must freeze one deposit and one redeem batcher per tranche/epoch so the above events identify a unique batch. No multiple submissions for one tranche/direction/epoch. No next submission before previous deliveries are fully pulled because pull calls have no epoch parameter. Revocation must preserve existing credits.
 
 `requestDeposit` requires underlying allowance, moves public aggregate USDC to deposit custody, and uses an absolute aggregate `minShares`. `requestRedeem` requires share allowance and queues aggregate shares; it does not immediately burn. Pulls consume only the calling batcher's credits, transfer to its nonzero recipient and cannot be replayed. Zero decoys stay confidential and do not submit zero plaintext requests. Never infer confidential deposits from originally requested rather than actually transferred ERC-7984 amounts.
 
-**Day 1 blockers to resolve jointly:** newly minted share delivery, rejected deposit refund/cancellation, overdue request recovery, and keeper phase reads/close progression are absent from the listed ABI. Do not invent selectors or access core storage directly. Agree an additive versioned interface before implementing those paths. The current vault foundation has a different deposit signature and no settlement; do not wire production consumers to it.
+**Day 1 blockers to resolve jointly:** newly minted share delivery, rejected deposit refund/cancellation, overdue request recovery, and keeper phase reads/close progression are absent from the listed ABI. Do not invent selectors or access core storage directly. Agree an additive versioned interface before implementing those paths. The idle-only vault implements the base requests and settlement plus additive draft delivery/recovery APIs. Prime moved from index 2 to 1; the former intermediate slot is removed. Validate ABI_VERSION and the two-element constructor/config arrays; existing three-slot consumers require an owner-led migration. The ABI is unfrozen; do not wire production consumers to it.
 
 In Sprint 2 implement lightweight `MockEphirumVault` inside `contracts/test/zama/` against the shared interface. Model funded credits, one-time pulls and partial/zero fills faithfully; do not reproduce the real waterfall in the mock. Swap in Person A's address from `deployments/bscTestnet.core.json` only after validating chain, asset, share addresses, deployed code and ABI version. A mock pass is not live acceptance.
 
@@ -111,7 +113,7 @@ If a partial fill has ALREADY burned shares, they cannot be re-created or re-wra
 
 ### Router decoy invariant
 
-Always push and exit through exactly **[Alpha, Core, Prime]**, including encrypted-zero legs for unchosen tranches. Apply the same ordering to joins, quits, claims, cancellation and decryption scheduling. Never expose a single-tranche fast-exit button. Keep operators scoped and expiring; zero/expired/revoked operator paths must be tested. Do not log selected tranche, encrypted input plaintext or wallet decryption material to analytics/backends. Decoy routing does not prove anonymity: timing, public shielding, aggregates and small batches can leak information.
+Always push and exit through exactly **[Alpha, Prime]**, including encrypted-zero legs for unchosen tranches. Apply the same ordering to joins, quits, claims, cancellation and decryption scheduling. Never expose a single-tranche fast-exit button. Keep operators scoped and expiring; zero/expired/revoked operator paths must be tested. Do not log selected tranche, encrypted input plaintext or wallet decryption material to analytics/backends. Decoy routing does not prove anonymity: timing, public shielding, aggregates and small batches can leak information.
 
 ### Batcher safety
 
@@ -129,7 +131,7 @@ Seal/dispatch each batch once; open a separate next intake without reusing froze
 
 ### Sprint 2 — wrappers and batchers
 
-- Build `cAlpha`, `cCore`, `cPrime`, three deposit batchers and three dual-rate redeem batchers against `MockEphirumVault`.
+- Build `cAlpha`, `cPrime`, two deposit batchers and two dual-rate redeem batchers against `MockEphirumVault`.
 - Cover encrypted-zero legs, actual zero transfers, invalid/wrong-contract proofs, unauthorized decryption, operator expiry, euint128 multiplication/scaling, uint64 headroom, full/partial/zero fills, zero-rate behavior, one-time claims and exactly isolated `1e12` dust.
 - Confirm both ABI copies match the shared interface; shared-interface updates require Person A coordination and a version bump after freeze.
 
@@ -144,7 +146,7 @@ Seal/dispatch each batch once; open a separate next intake without reusing froze
 
 - Validate Person A's real `deployments/bscTestnet.core.json`; finish **Shield → Join → Decrypt → Claim** and refund/cancel/unfilled-share flows with visible pending/finalized states.
 - Support EIP-5792 `wallet_sendCalls` for exit approvals when the wallet advertises support; use an explicit sequential transaction fallback otherwise. Test chain switching, rejection, partial submission and retries.
-- Display low-anonymity batch and public shield/unshield amount warnings without logging selected tranche. Decrypt client-side only after explicit user authorization. Preserve three-leg exit invariants.
+- Display low-anonymity batch and public shield/unshield amount warnings without logging selected tranche. Decrypt client-side only after explicit user authorization. Preserve two-leg exit invariants.
 - Test actual supported browser wallet/viewport and a real integrated testnet round trip when network support exists. Record receipts separately from mock tests.
 - Write only verified wrapper/batcher/router addresses, chain ID 97, asset/core references, ABI version, block/hash, source commit and receipts to `deployments/bscTestnet.zama.json`; no secrets or invented entries.
 
