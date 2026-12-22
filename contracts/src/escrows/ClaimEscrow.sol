@@ -9,12 +9,12 @@ contract ClaimEscrow {
 
     IERC20 public immutable asset;
     address public immutable vault;
-    IERC20[3] public shares;
+    IERC20[2] public shares;
 
     mapping(address => uint256) public usdcCredit;
     mapping(uint8 => mapping(address => uint256)) public shareCredit;
     uint256 public totalUSDC;
-    uint256[3] public totalShares;
+    uint256[2] public totalShares;
 
     error OnlyVault();
     error ZeroAddress();
@@ -29,9 +29,9 @@ contract ClaimEscrow {
         _;
     }
 
-    constructor(IERC20 asset_, IERC20[3] memory shares_, address vault_) {
+    constructor(IERC20 asset_, IERC20[2] memory shares_, address vault_) {
         if (address(asset_) == address(0) || vault_ == address(0)) revert ZeroAddress();
-        for (uint256 i = 0; i < 3; i++) {
+        for (uint256 i = 0; i < 2; i++) {
             if (address(shares_[i]) == address(0)) revert ZeroAddress();
             shares[i] = shares_[i];
         }
@@ -49,7 +49,7 @@ contract ClaimEscrow {
     }
 
     function creditShares(uint8 tranche, address account, uint256 amount) external onlyVault {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (account == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
         uint256 newTotal = totalShares[tranche] + amount;
@@ -68,7 +68,7 @@ contract ClaimEscrow {
     }
 
     function claimShares(uint8 tranche, address account, address recipient) external onlyVault returns (uint256 amount) {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (recipient == address(0)) revert ZeroAddress();
         amount = shareCredit[tranche][account];
         if (amount == 0) revert NothingToClaim();

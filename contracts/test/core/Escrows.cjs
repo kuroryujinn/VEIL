@@ -32,11 +32,10 @@ describe('Escrows', function () {
 
     const TrancheShare = await ethers.getContractFactory('TrancheShare');
     const s0 = await TrancheShare.deploy('Ephirum Alpha', 'eALPHA');
-    const s1 = await TrancheShare.deploy('Ephirum Core', 'eCORE');
-    const s2 = await TrancheShare.deploy('Ephirum Prime', 'ePRIME');
-    shares = [s0, s1, s2];
+    const s1 = await TrancheShare.deploy('Ephirum Prime', 'ePRIME');
+    shares = [s0, s1];
 
-    const shareAddrs = [await s0.getAddress(), await s1.getAddress(), await s2.getAddress()];
+    const shareAddrs = [await s0.getAddress(), await s1.getAddress()];
 
     const DepositEscrow = await ethers.getContractFactory('DepositEscrow');
     depositEscrow = await DepositEscrow.deploy(await usdc.getAddress(), vault.address);
@@ -111,10 +110,10 @@ describe('Escrows', function () {
       await expectRevert(queuedEscrow.connect(other).releaseUnfilled(0, alice.address, e18(1)), 'OnlyVault');
       await expectRevert(queuedEscrow.connect(other).claimUnfilled(0, alice.address, alice.address), 'OnlyVault');
 
-      await expectRevert(queuedEscrow.lock(3, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.consume(3, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.releaseUnfilled(3, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.claimUnfilled(3, alice.address, alice.address), 'InvalidTranche');
+      await expectRevert(queuedEscrow.lock(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.consume(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.releaseUnfilled(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.claimUnfilled(2, alice.address, alice.address), 'InvalidTranche');
 
       await expectRevert(queuedEscrow.lock(0, ZERO, e18(1)), 'ZeroAddress');
       await expectRevert(queuedEscrow.lock(0, alice.address, 0), 'ZeroAmount');
@@ -175,30 +174,30 @@ describe('Escrows', function () {
       await expectRevert(claimEscrow.creditUSDC(alice.address, 0), 'ZeroAmount');
       await expectRevert(claimEscrow.creditUSDC(alice.address, e18(1)), 'UnbackedRecord');
 
-      await expectRevert(claimEscrow.creditShares(3, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(claimEscrow.claimShares(3, alice.address, alice.address), 'InvalidTranche');
-      await expectRevert(claimEscrow.creditShares(2, ZERO, e18(1)), 'ZeroAddress');
-      await expectRevert(claimEscrow.creditShares(2, alice.address, 0), 'ZeroAmount');
-      await expectRevert(claimEscrow.creditShares(2, alice.address, e18(1)), 'UnbackedRecord');
+      await expectRevert(claimEscrow.creditShares(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(claimEscrow.claimShares(2, alice.address, alice.address), 'InvalidTranche');
+      await expectRevert(claimEscrow.creditShares(1, ZERO, e18(1)), 'ZeroAddress');
+      await expectRevert(claimEscrow.creditShares(1, alice.address, 0), 'ZeroAmount');
+      await expectRevert(claimEscrow.creditShares(1, alice.address, e18(1)), 'UnbackedRecord');
     });
 
     it('credits and claims USDC and shares once while preserving other credits', async function () {
       const addr = await claimEscrow.getAddress();
       await usdc.mint(addr, e18(150));
-      await shares[2].mint(addr, e18(75));
+      await shares[1].mint(addr, e18(75));
 
       await claimEscrow.creditUSDC(alice.address, e18(100));
       await claimEscrow.creditUSDC(bob.address, e18(50));
-      await claimEscrow.creditShares(2, alice.address, e18(50));
-      await claimEscrow.creditShares(2, bob.address, e18(25));
+      await claimEscrow.creditShares(1, alice.address, e18(50));
+      await claimEscrow.creditShares(1, bob.address, e18(25));
 
       expect(await claimEscrow.totalUSDC()).to.equal(e18(150));
-      expect(await claimEscrow.totalShares(2)).to.equal(e18(75));
+      expect(await claimEscrow.totalShares(1)).to.equal(e18(75));
 
       await expectRevert(claimEscrow.claimUSDC(alice.address, ZERO), 'ZeroAddress');
-      await expectRevert(claimEscrow.claimShares(2, alice.address, ZERO), 'ZeroAddress');
+      await expectRevert(claimEscrow.claimShares(1, alice.address, ZERO), 'ZeroAddress');
       await expectRevert(claimEscrow.claimUSDC(other.address, other.address), 'NothingToClaim');
-      await expectRevert(claimEscrow.claimShares(2, other.address, other.address), 'NothingToClaim');
+      await expectRevert(claimEscrow.claimShares(1, other.address, other.address), 'NothingToClaim');
 
       const aliceUsdcBefore = await usdc.balanceOf(alice.address);
       await claimEscrow.claimUSDC(alice.address, alice.address);
@@ -206,15 +205,15 @@ describe('Escrows', function () {
       expect(await claimEscrow.totalUSDC()).to.equal(e18(50));
       await expectRevert(claimEscrow.claimUSDC(alice.address, alice.address), 'NothingToClaim');
 
-      const aliceShareBefore = await shares[2].balanceOf(alice.address);
-      await claimEscrow.claimShares(2, alice.address, alice.address);
-      expect(await shares[2].balanceOf(alice.address) - aliceShareBefore).to.equal(e18(50));
-      expect(await claimEscrow.totalShares(2)).to.equal(e18(25));
-      await expectRevert(claimEscrow.claimShares(2, alice.address, alice.address), 'NothingToClaim');
+      const aliceShareBefore = await shares[1].balanceOf(alice.address);
+      await claimEscrow.claimShares(1, alice.address, alice.address);
+      expect(await shares[1].balanceOf(alice.address) - aliceShareBefore).to.equal(e18(50));
+      expect(await claimEscrow.totalShares(1)).to.equal(e18(25));
+      await expectRevert(claimEscrow.claimShares(1, alice.address, alice.address), 'NothingToClaim');
 
       // Bob's credits preserved
       expect(await claimEscrow.usdcCredit(bob.address)).to.equal(e18(50));
-      expect(await claimEscrow.shareCredit(2, bob.address)).to.equal(e18(25));
+      expect(await claimEscrow.shareCredit(1, bob.address)).to.equal(e18(25));
     });
   });
 });

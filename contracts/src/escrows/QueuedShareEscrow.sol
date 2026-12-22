@@ -8,11 +8,11 @@ contract QueuedShareEscrow {
     using SafeERC20 for IERC20;
 
     address public immutable vault;
-    IERC20[3] public shares;
+    IERC20[2] public shares;
 
     mapping(uint8 => mapping(address => uint256)) public queued;
     mapping(uint8 => mapping(address => uint256)) public unfilled;
-    uint256[3] public totalObligation;
+    uint256[2] public totalObligation;
 
     error OnlyVault();
     error ZeroAddress();
@@ -28,9 +28,9 @@ contract QueuedShareEscrow {
         _;
     }
 
-    constructor(address vault_, IERC20[3] memory shares_) {
+    constructor(address vault_, IERC20[2] memory shares_) {
         if (vault_ == address(0)) revert ZeroAddress();
-        for (uint256 i = 0; i < 3; i++) {
+        for (uint256 i = 0; i < 2; i++) {
             if (address(shares_[i]) == address(0)) revert ZeroAddress();
             shares[i] = shares_[i];
         }
@@ -38,7 +38,7 @@ contract QueuedShareEscrow {
     }
 
     function lock(uint8 tranche, address account, uint256 amount) external onlyVault {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (account == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
         uint256 newTotal = totalObligation[tranche] + amount;
@@ -48,7 +48,7 @@ contract QueuedShareEscrow {
     }
 
     function consume(uint8 tranche, address account, uint256 amount) external onlyVault {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (amount == 0) revert ZeroAmount();
         uint256 bal = queued[tranche][account];
         if (bal < amount) revert InsufficientQueued();
@@ -57,7 +57,7 @@ contract QueuedShareEscrow {
     }
 
     function releaseUnfilled(uint8 tranche, address account, uint256 amount) external onlyVault {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (amount == 0) revert ZeroAmount();
         uint256 bal = queued[tranche][account];
         if (bal < amount) revert InsufficientQueued();
@@ -66,7 +66,7 @@ contract QueuedShareEscrow {
     }
 
     function claimUnfilled(uint8 tranche, address account, address recipient) external onlyVault returns (uint256 amount) {
-        if (tranche >= 3) revert InvalidTranche();
+        if (tranche >= 2) revert InvalidTranche();
         if (recipient == address(0)) revert ZeroAddress();
         amount = unfilled[tranche][account];
         if (amount == 0) revert NothingToClaim();
