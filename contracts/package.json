@@ -20,7 +20,8 @@
     "test": "hardhat test",
     "test:forge": "forge test",
     "test:model": "tsx --test ../model/tranches.test.ts ../model/reference.test.ts",
-    "test:all": "npm run compile && npm test && npm run test:forge && npm run test:model",
+    "test:all": "npm run compile && npm test && npm run test:zama && npm run test:forge && npm run test:model",
+    "test:zama": "hardhat test test/zama/TrancheWrappers.cjs test/zama/BatcherFlow.cjs",
     "test:wrapper": "hardhat test test/core/ConfidentialCompatibility.cjs",
     "deploy:testnet": "npm run compile && tsx test/core/testnetDeploy.cts",
     "preflight:testnet": "tsx test/core/testnetDeploy.cts --preflight"

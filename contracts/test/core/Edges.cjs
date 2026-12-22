@@ -72,6 +72,40 @@ describe('Two-tranche boundary and adversarial custody regressions', function ()
   });
 });
 describe('Close timing', function () {
+  for (const change of ['gain', 'loss']) {
+    it(`waits for the mark interval before settling an unmarked ${change}`, async function () {
+      const { at } = require('./Vault.cjs');
+      const c = await setup(true);
+      const markedAt = await c.vault.lastMarkedAt();
+      const interval = await c.vault.minMarkInterval();
+      const baseline = await c.vault.baseline();
+
+      await c.vault.beginClose();
+      await c.vault.advanceClose();
+      await c.vault.advanceClose();
+      assert.equal(await c.vault.lastMarkedAt(), markedAt);
+      assert.equal(await c.vault.baseline(), baseline);
+
+      if (change === 'gain') await c.token.mint(c.vault.target, 100n * U);
+      else await c.token.burn(c.vault.target, 100n * U);
+
+      await at(markedAt + interval - 1n);
+      await assert.rejects(c.vault.beginClose(), /InvalidState/);
+      assert.equal(await c.vault.phase(), 0n);
+      assert.equal(await c.vault.baseline(), baseline);
+
+      await at(markedAt + interval);
+      await c.vault.beginClose();
+      await c.vault.advanceClose();
+      await c.vault.advanceClose();
+      assert.equal(await c.vault.lastMarkedAt(), markedAt + interval);
+      const nextBaseline = await c.vault.baseline();
+      assert.equal(nextBaseline, await c.vault.trancheAssets(0) + await c.vault.trancheAssets(1));
+      assert.equal(nextBaseline, await c.vault.grossActiveAssets() - await c.vault.unpaidFees());
+      assert.ok(change === 'gain' ? nextBaseline > baseline : nextBaseline < baseline);
+    });
+  }
+
   it('starts the next APR period at actual finalization after a delayed close', async function () {
     const { seal, at } = require('./Vault.cjs'); const c = await setup(true); await seal(c);
     const markedAt = (await c.vault.frozenClose()).markedAt;

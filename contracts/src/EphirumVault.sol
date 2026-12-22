@@ -329,6 +329,8 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
                 for (uint8 t; t < 2; ++t) if (s.supply[t] != 0) { s.assets[t] += remainder; break; }
             }
         } else {
+            // Early closes can reuse tranche prices only while net NAV is unchanged.
+            if (markedNet != baseline) revert InvalidState();
             s.markedAt = lastMarkedAt;
         }
         s.net = s.gross - s.fees;

@@ -1,0 +1,26 @@
+{
+  "name": "ephirum-vault-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "verify:bsc": "node scripts/verify-bsc.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.9",
+    "@zama-fhe/react-sdk": "3.10.0",
+    "@zama-fhe/sdk": "3.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "viem": "2.58.15",
+    "wagmi": "3.7.12"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.5"
+  }
+}

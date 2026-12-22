@@ -1,0 +1,18 @@
+{
+  "name": "ephirum-keeper",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit --strict --skipLibCheck --module nodenext --target es2022 --types node --allowImportingTsExtensions main.ts plan.test.ts",
+    "test": "node --test plan.test.ts",
+    "step": "node main.ts"
+  },
+  "dependencies": {
+    "@zama-fhe/sdk": "3.10.0",
+    "viem": "2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}

@@ -96,9 +96,11 @@ async function main() {
   await step('deposit-prime',()=>primeBatcher.deposit(40000n*U,40000n*U));
   async function close(label) {
     if(!journal.steps[label+'/seal']) {
-      const ready=Number(await vault.openedAt())+Number(await vault.epochDuration());
+      const epochCutoff=Number(await vault.openedAt())+Number(await vault.epochDuration());
+      const nextMark=Number(await vault.lastMarkedAt())+Number(await vault.minMarkInterval());
+      const ready=Math.max(epochCutoff,nextMark);
       while((await provider.getBlock('latest')).timestamp<ready) {
-        console.log('Waiting for '+label+' epoch cutoff on chain 97');
+        console.log('Waiting for '+label+' epoch cutoff and NAV mark on chain 97');
         await new Promise(r=>setTimeout(r,4000));
       }
     }

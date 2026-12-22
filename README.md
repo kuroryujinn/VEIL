@@ -12,17 +12,20 @@ The vault is designed to supply assets to lending markets and process eligible w
 ## Project status
 
 The Person A core implements a testnet-only vault with Aave/Venus strategy accounting, two transferable tranche tokens,
-segregated escrows, and weekly aggregate settlement. Local end-to-end and fuzz tests
+segregated escrows, and aggregate settlement. Local end-to-end and fuzz tests
 cover deposits, share delivery, partial/full/zero redemptions, refunds, and claims.
 See [core operation and verification](contracts/README.md) and the
 [current two-tranche design](PROJECT.md).
 
 The release is deployed and verified on BSC testnet chain 97 at
-[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
+[`0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE`](https://testnet.bscscan.com/address/0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE)
 (manifest: [`deployments/bscTestnet.core.json`](deployments/bscTestnet.core.json))
 with explicitly mocked assets, markets, yield, and a 30-second demo epoch
-(`TestnetEphirumVault`; canonical `EphirumVault` remains 7 days).
-It is not production-approved. The additive ABI is unfrozen;
-Person B integration and ABI agreement, production governance, reporting and an
-independent audit remain separate release gates. The legacy frontend is frozen
-and is not wired to this core.
+interval. Canonical `EphirumVault` advertises a seven-day interval.
+
+The [Zama integration](apps/web/README.md) includes confidential wrappers,
+batchers, a two-leg router, a keeper, a PostgreSQL indexer, and a wallet app.
+Local FHEVM tests cover paired deposits and partial, zero-fill, and expired
+redemptions. The existing chain-97 core uses plaintext test batchers. The draft
+ABI, low-output and dust policy, and live Ephirum wallet round trip remain release
+gates. Production governance, reporting, and audit work are tracked separately.

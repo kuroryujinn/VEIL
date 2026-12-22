@@ -1066,6 +1066,19 @@
   },
   {
     "inputs": [],
+    "name": "lastMarkedAt",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "lossCarryforward",
     "outputs": [
       {
@@ -1080,6 +1093,19 @@
   {
     "inputs": [],
     "name": "minAlphaWeightBps",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "minMarkInterval",
     "outputs": [
       {
         "internalType": "uint256",
@@ -1188,19 +1214,6 @@
         "internalType": "enum IEphirumVault.Phase",
         "name": "",
         "type": "uint8"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "primeAprBps",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "",
-        "type": "uint256"
       }
     ],
     "stateMutability": "view",

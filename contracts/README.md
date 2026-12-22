@@ -1,9 +1,10 @@
 # Two-tranche testnet vault
 
-The core implements Alpha (0), Prime (1), segregated custody, weekly settlement,
+The core implements Alpha (0), Prime (1), segregated custody, aggregate settlement,
 and Aave/Venus lending through an immutable `StrategyBook`. Alpha absorbs losses
-until zero; only then does Prime lose value. Prime receives its 3.65% annual target
-from actual gains; Alpha gets the residual after a 10% performance fee. The minimum
+until zero. Prime receives a utilization-based target from available gains.
+The 10% performance fee applies to gains above loss recovery and the Prime
+allocation. Alpha receives the remaining income. The minimum
 Alpha backing for flows is 50%. Losses can breach it and trigger recovery.
 
 ## Network and mock yield
@@ -14,10 +15,11 @@ fork fixtures are configured. Testnet assets, markets and injected gains are moc
 not real USDC or investment returns. The existing Pancake adapter is a swap route;
 its mock produces conversion proceeds, not lending interest.
 
-`TestnetEphirumVault` is an explicit demo subclass with a 30-second epoch. Other
-accounting and custody logic is inherited unchanged. `EphirumVault` retains its
-seven-day epoch. The deployment manifest identifies the exact contract and clock;
-these fixtures are not approved for real assets or production.
+`TestnetEphirumVault` advertises a 30-second batch interval. Canonical
+`EphirumVault` advertises seven days. The keeper waits for another NAV mark
+before closing, using the 60-second minimum mark interval. The local core
+rejects a close inside that interval if net NAV changed. The manifest deployment
+predates that guard and is intended for a mocked testnet demo.
 
 ## Verification and deployment
 
@@ -32,7 +34,7 @@ npm run deploy:testnet
 
 The test suite includes Hardhat E2E and fault regressions, native Foundry adapter
 unit tests and 800 fuzz cases (32 compare against the BigInt oracle), plus 16 model
-tests. FFI executes only the local trusted oracle. Hardhat and Foundry use separate
+tests. FFI executes the repository's local oracle using Node and `tsx`. Hardhat and Foundry use separate
 caches. Pinned solc 0.8.34 uses viaIR to keep both vault initcode (including constructor
 arguments) and runtime within EVM limits. Native solc downloads on first Foundry use.
 
@@ -44,9 +46,8 @@ transactions are journaled under ignored `contracts/cache/` and resumed by hash.
 The script writes `deployments/bscTestnet.core.json` only after funded claim pulls,
 anti-replay and read-back/conservation checks succeed; no placeholder addresses.
 The verified chain-97 demo vault is deployed at
-[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
-(source commit `995ace988be5d999109754a3d9966b7004816021`, block `149990542`,
-41/41 receipts, total fee `0.0024464832` tBNB). A completed local deployment journal
+[`0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE`](https://testnet.bscscan.com/address/0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE)
+(verification block `149997450`). A completed local deployment journal
 is tied to its source commit; repeat deploys after unrelated docs commits safely
 refuse a `sourceCommit` mismatch.
 
@@ -127,8 +128,7 @@ request per direction, including after rotations; all deliveries must be pulled.
 Use the actual accepted/minted, burned/paid and unfilled totals in authoritative
 events. See `CORE_HANDOFF.md` for methods and deployment metadata.
 
-No Zama wrappers, confidential batchers/router, keeper/indexer or frontend code is
-changed here. Those remain Person B's work. The existing Zama mock compatibility
-checks do not establish chain-97 SDK/relayer support. Off-chain reporting and an
-independent audit are separate tasks. Existing development dependency advisories
-remain documented in the task notes; no broad breaking dependency upgrade was made.
+The [Zama integration guide](../apps/web/README.md) documents the local wrapper and
+batcher tests, keeper, indexer, and read-only BSC relayer verification. The core
+deployment still uses plaintext test batchers. Confidential governance assignments
+and a verified Ephirum deployment manifest are required for a live wallet round trip.

@@ -103,12 +103,14 @@ contract CoreFuzzTest {
         }
         if (gross >= 100000e18) token.mint(address(vault), gross - 100000e18);
         else token.burn(address(vault), 100000e18 - gross);
-        string[] memory command = new string[](6);
-        command[0] = 'node_modules/.bin/tsx';
-        command[1] = 'test/core/oracle.ts';
-        command[2] = vm.toString(gross);
-        command[3] = vm.toString(7 days);
-        for (uint8 t; t < 2; ++t) command[4 + t] = vm.toString(requested[t]);
+        string[] memory command = new string[](8);
+        command[0] = 'node';
+        command[1] = '--import';
+        command[2] = 'tsx';
+        command[3] = 'test/core/oracle.ts';
+        command[4] = vm.toString(gross);
+        command[5] = vm.toString(7 days);
+        for (uint8 t; t < 2; ++t) command[6 + t] = vm.toString(requested[t]);
         uint256[10] memory expected = abi.decode(vm.ffi(command), (uint256[10]));
         _close();
         require(vault.baseline() == expected[0], 'oracle baseline');

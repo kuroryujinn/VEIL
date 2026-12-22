@@ -1,9 +1,8 @@
 # Person A vault handoff
 
 Scope: completed two-tranche core + custody + strategy integration for testnet 97.
-No Person B implementation paths were changed. Real testnet deployment evidence is
-written only after the mock-yield E2E succeeds in `deployments/bscTestnet.core.json`.
-ABIs: `deployments/abi/*.v2.json`. Shared interface is proposed/unfrozen.
+Testnet deployment evidence is recorded in `deployments/bscTestnet.core.json`.
+The compiled v2 ABIs are in `deployments/abi/`. The shared interface remains draft.
 
 ## Consumer contract
 
@@ -29,9 +28,13 @@ ABIs: `deployments/abi/*.v2.json`. Shared interface is proposed/unfrozen.
 
 ## Keeper progression
 
-Read `openedAt + epochDuration()`. Call `beginClose`, then `advanceClose` until
-phase becomes Open. Values: Open=0, Sealed=1, Ready=2, Unwinding=3. Do not assume a
-fixed transaction count. `unwindCursor` and `UnwindAttempted` record progress.
+Use `openedAt + epochDuration()` for confidential batch dispatch. The local
+core permits closes within the mark interval only while net NAV is unchanged.
+The existing chain-97 deployment predates this guard. The keeper waits for
+`lastMarkedAt() + minMarkInterval()` before starting a close so it can mark NAV.
+Resume an in-progress close with `advanceClose` until phase returns to Open.
+Values are Open=0, Sealed=1, Ready=2, Unwinding=3. `unwindCursor` and
+`UnwindAttempted` record progress.
 Events `DepositSettled`, `RedeemSettled`, `EpochClosed` are authoritative finalized
 aggregates, emitted once. Snapshots/prices remain frozen during close. A failed
 unwind can reduce fill to partial/zero without stranding queued shares.
@@ -44,16 +47,16 @@ caps/config delays, impairment and recovery. Its address is available through
 ## Demo and remaining owner work
 
 The testnet deployment is verified on BSC testnet chain 97 at
-[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
-(manifest: `deployments/bscTestnet.core.json`, source commit
-`995ace988be5d999109754a3d9966b7004816021`, verification block `149990542`, 41/41
-receipts confirmed, `0.0024464832` tBNB total gas fee, zero mismatches in
-independent read-only chain verification).
+[`0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE`](https://testnet.bscscan.com/address/0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE).
+The manifest records verification block `149997450`. Read-only verification also
+matched the deployed code hash, ABI version, asset and both shares, and read a
+60-second minimum mark interval.
 
-It uses mock asset/markets/yield and the clearly named `TestnetEphirumVault`
-30-second epoch fixture; canonical `EphirumVault` remains weekly (7 days).
-Mock batchers are plaintext test doubles, not Zama wrappers. Testnet-only guards
-reject every chain except 97 and local 31337. No mainnet configuration is supplied.
+It uses mock asset, markets, and yield. `epochDuration()` advertises 30 seconds in
+the fixture and seven days in canonical `EphirumVault`. The deployed batchers are
+plaintext test doubles. The integration demo uses an Ephirum `CUSDC` backed by
+the exact 18-decimal asset in the core manifest. The official six-decimal
+`cUSDCMock` pair is used for independent Zama network checks.
 
 Person B owns wrappers, dual-rate confidential batchers, two-leg router, SDK/relayer
 verification, keeper, indexer and UI. Preserve returned actual encrypted input,
