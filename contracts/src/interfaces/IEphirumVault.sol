@@ -3,7 +3,7 @@ pragma solidity ^0.8.27;
 
 /// @notice Proposed v2 two-tranche core ABI (Alpha=0, Prime=1). UNFROZEN: additive recovery/delivery APIs await Person B approval.
 interface IEphirumVault {
-    enum Phase { Open, Sealed, Ready }
+    enum Phase { Open, Sealed, Ready, Unwinding }
     function setBatcher(address batcher, bool allowed) external;
     function requestDeposit(uint8 tranche, uint256 amount18, uint256 minShares) external;
     function requestRedeem(uint8 tranche, uint256 shareAmount18) external;
@@ -13,6 +13,7 @@ interface IEphirumVault {
     function claimDepositRefund(address recipient) external;
     function cancelDeposit(uint8 tranche) external;
     function cancelRedeem(uint8 tranche) external;
+    function epochDuration() external view returns (uint256);
     function beginClose() external;
     function advanceClose() external;
     function abortClose() external;

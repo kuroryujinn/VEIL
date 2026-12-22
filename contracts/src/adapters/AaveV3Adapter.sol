@@ -55,10 +55,12 @@ contract AaveV3Adapter is VaultAdapter {
 
         uint256 balanceBefore = _pullFromVault(asset, assets);
         uint256 receiptBefore = aToken.balanceOf(address(this));
+        uint256 reserveBefore = asset.balanceOf(address(aToken));
         asset.forceApprove(address(pool), assets);
         pool.supply(address(asset), assets, address(this), 0);
         asset.forceApprove(address(pool), 0);
         if (asset.balanceOf(address(this)) != balanceBefore) revert UnexpectedInputBalance();
+        if (asset.balanceOf(address(aToken)) - reserveBefore != assets) revert UnexpectedInputBalance();
         if (aToken.balanceOf(address(this)) <= receiptBefore) revert UnexpectedReceipt();
 
         emit Supplied(assets);
@@ -79,6 +81,7 @@ contract AaveV3Adapter is VaultAdapter {
     }
 
     /// @notice Live aToken balance, denominated in underlying base units.
+    function receiptBalance() external view returns (uint256) { return aToken.balanceOf(address(this)); }
     function markedAssets() public view returns (uint256) {
         return aToken.balanceOf(address(this));
     }

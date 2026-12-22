@@ -8,7 +8,7 @@ describe('Two-tranche boundary and adversarial custody regressions', function ()
     assert.equal(c.vault.interface.getFunction('CORE'), null);
     assert.equal(await c.shares[0].symbol(), 'eALPHA'); assert.equal(await c.shares[1].symbol(), 'ePRIME');
     assert.equal(await c.vault.minAlphaWeightBps(), 5000n);
-    assert.equal(await c.vault.ABI_VERSION(), '2-draft-two-tranche-idle');
+    assert.equal(await c.vault.ABI_VERSION(), '2-draft-two-tranche-strategies');
     await assert.rejects(c.vault.shares(2));
     await assert.rejects(c.vault.connect(c.batchers[0]).requestRedeem(2, 1n));
     await assert.rejects(c.vault.connect(c.batchers[0]).claimDepositShares(2, c.batchers[0].address));

@@ -56,6 +56,8 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
   it('deploys below EIP-170; shares transfer and restrict issuance to their vault', async function () {
     const c = await setup(true);
     assert.ok(((await artifacts.readArtifact('EphirumVault')).deployedBytecode.length - 2) / 2 <= 24576);
+    const payload=await (await ethers.getContractFactory('EphirumVault')).getDeployTransaction(c.token.target,c.batchers.map(x=>x.address));
+    assert.ok((payload.data.length-2)/2<=49152,'initcode limit includes constructor arguments');
     for (let t = 0; t < 2; t++) {
       assert.equal(await c.shares[t].decimals(), 18n);
       assert.equal(await c.shares[t].vault(), c.vault.target);

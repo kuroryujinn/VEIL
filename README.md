@@ -11,13 +11,14 @@ The vault is designed to supply assets to lending markets and process eligible w
 
 ## Project status
 
-The Person A core implements an idle-asset vault, two transferable tranche tokens,
+The Person A core implements a testnet-only vault with Aave/Venus strategy accounting, two transferable tranche tokens,
 segregated escrows, and weekly aggregate settlement. Local end-to-end and fuzz tests
 cover deposits, share delivery, partial/full/zero redemptions, refunds, and claims.
 See [core operation and verification](contracts/README.md) and the
 [current two-tranche design](PROJECT.md).
 
-This is not a deployed or production-approved vault. The additive ABI is unfrozen;
-Person B integration, lending adapters, external timelock deployment, reporting,
-and real-network acceptance remain release gates. The legacy frontend is frozen
+The release targets BSC testnet chain 97 with explicitly mocked assets, markets and yield.
+It is not production-approved. The additive ABI is unfrozen;
+Person B integration and ABI agreement, production governance, reporting and an
+independent audit remain separate release gates. The legacy frontend is frozen
 and is not wired to this core.

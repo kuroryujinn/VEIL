@@ -72,11 +72,13 @@ contract VenusCoreAdapter is VaultAdapter {
 
         uint256 balanceBefore = _pullFromVault(asset, assets);
         uint256 receiptBefore = vToken.balanceOf(address(this));
+        uint256 reserveBefore = asset.balanceOf(address(vToken));
         asset.forceApprove(address(vToken), assets);
         uint256 err = vToken.mint(assets);
         asset.forceApprove(address(vToken), 0);
         if (err != 0) revert VenusError(err);
         if (asset.balanceOf(address(this)) != balanceBefore) revert UnexpectedInputBalance();
+        if (asset.balanceOf(address(vToken)) - reserveBefore != assets) revert UnexpectedInputBalance();
         if (vToken.balanceOf(address(this)) <= receiptBefore) revert UnexpectedReceipt();
 
         emit Supplied(assets);
@@ -88,6 +90,7 @@ contract VenusCoreAdapter is VaultAdapter {
         _accrue();
 
         uint256 balanceBefore = asset.balanceOf(address(this));
+        uint256 expected = assets == type(uint256).max ? markedAssets() : assets;
         uint256 err;
         if (assets == type(uint256).max) {
             uint256 tokens = vToken.balanceOf(address(this));
@@ -99,7 +102,7 @@ contract VenusCoreAdapter is VaultAdapter {
         if (err != 0) revert VenusError(err);
 
         received = asset.balanceOf(address(this)) - balanceBefore;
-        if (received == 0 || (assets != type(uint256).max && received != assets)) {
+        if (received == 0 || received != expected) {
             revert UnexpectedWithdrawal();
         }
 
@@ -115,6 +118,7 @@ contract VenusCoreAdapter is VaultAdapter {
     }
 
     /// @notice Marked underlying value using floor(vTokenBalance * exchangeRateStored / 1e18).
+    function receiptBalance() external view returns (uint256) { return vToken.balanceOf(address(this)); }
     function markedAssets() public view returns (uint256) {
         return Math.mulDiv(vToken.balanceOf(address(this)), vToken.exchangeRateStored(), MANTISSA);
     }

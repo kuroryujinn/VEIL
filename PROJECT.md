@@ -72,7 +72,7 @@ Insufficient confidential balances may clamp transfers to zero. Low-participant 
 ## 4. Network and asset pinning
 
 - Development target: BNB Smart Chain testnet, chain ID `97`, LayerZero EID `40102`; proposed Zama USDCMock/cUSDCMock and testnet relayer.
-- Mainnet target: Q1 2027, chain ID `56`, LayerZero EID `30102`; proposed 18-decimal Binance-Peg USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d`, Aave Pool/aUSDC, Venus Comptroller/vUSDC. Pin verified addresses before promotion.
+- This release supports BSC testnet chain `97` only; mock asset/market/yield deployments are explicitly identified. No mainnet deployment or fork is in scope.
 - Confidential wrappers use 6-decimal `euint64` units. Track every `amount % 1e12` in explicit batcher `dustReserve`, never the next batch's spendable balance.
 
 ## 5. Accounting and close math

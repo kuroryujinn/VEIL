@@ -49,14 +49,14 @@ describe('Escrows', function () {
 
   describe('DepositEscrow', function () {
     it('enforces onlyVault and zero checks', async function () {
-      await expectRevert(depositEscrow.connect(other).lock(alice.address, e18(10)), 'OnlyVault');
-      await expectRevert(depositEscrow.connect(other).accept(alice.address, e18(10)), 'OnlyVault');
-      await expectRevert(depositEscrow.connect(other).refund(alice.address, e18(10)), 'OnlyVault');
-      await expectRevert(depositEscrow.connect(other).claimRefund(alice.address, alice.address), 'OnlyVault');
+      await expectRevert(depositEscrow.connect(other).lock.staticCall(alice.address, e18(10)), 'OnlyVault');
+      await expectRevert(depositEscrow.connect(other).accept.staticCall(alice.address, e18(10)), 'OnlyVault');
+      await expectRevert(depositEscrow.connect(other).refund.staticCall(alice.address, e18(10)), 'OnlyVault');
+      await expectRevert(depositEscrow.connect(other).claimRefund.staticCall(alice.address, alice.address), 'OnlyVault');
 
-      await expectRevert(depositEscrow.lock(ZERO, e18(10)), 'ZeroAddress');
-      await expectRevert(depositEscrow.lock(alice.address, 0), 'ZeroAmount');
-      await expectRevert(depositEscrow.lock(alice.address, e18(10)), 'UnbackedRecord');
+      await expectRevert(depositEscrow.lock.staticCall(ZERO, e18(10)), 'ZeroAddress');
+      await expectRevert(depositEscrow.lock.staticCall(alice.address, 0), 'ZeroAmount');
+      await expectRevert(depositEscrow.lock.staticCall(alice.address, e18(10)), 'UnbackedRecord');
     });
 
     it('locks, accepts, refunds, and claims without affecting other accounts', async function () {
@@ -70,7 +70,7 @@ describe('Escrows', function () {
       expect(await depositEscrow.totalObligation()).to.equal(e18(300));
 
       // Cannot lock more than funded
-      await expectRevert(depositEscrow.lock(alice.address, 1), 'UnbackedRecord');
+      await expectRevert(depositEscrow.lock.staticCall(alice.address, 1), 'UnbackedRecord');
 
       // Accept partial from alice -> goes to vault
       const vaultBefore = await usdc.balanceOf(vault.address);
@@ -80,15 +80,15 @@ describe('Escrows', function () {
       expect(await depositEscrow.totalObligation()).to.equal(e18(260));
 
       // Refund remainder for alice
-      await expectRevert(depositEscrow.refund(alice.address, e18(61)), 'InsufficientLocked');
+      await expectRevert(depositEscrow.refund.staticCall(alice.address, e18(61)), 'InsufficientLocked');
       await depositEscrow.refund(alice.address, e18(60));
       expect(await depositEscrow.locked(alice.address)).to.equal(0n);
       expect(await depositEscrow.refundCredit(alice.address)).to.equal(e18(60));
       expect(await depositEscrow.totalObligation()).to.equal(e18(260));
 
       // Claim validation & one-time claim
-      await expectRevert(depositEscrow.claimRefund(alice.address, ZERO), 'ZeroAddress');
-      await expectRevert(depositEscrow.claimRefund(bob.address, bob.address), 'NothingToClaim');
+      await expectRevert(depositEscrow.claimRefund.staticCall(alice.address, ZERO), 'ZeroAddress');
+      await expectRevert(depositEscrow.claimRefund.staticCall(bob.address, bob.address), 'NothingToClaim');
 
       const otherBefore = await usdc.balanceOf(other.address);
       await depositEscrow.claimRefund(alice.address, other.address);
@@ -97,7 +97,7 @@ describe('Escrows', function () {
       expect(await depositEscrow.totalObligation()).to.equal(e18(200));
 
       // Replay rejected
-      await expectRevert(depositEscrow.claimRefund(alice.address, other.address), 'NothingToClaim');
+      await expectRevert(depositEscrow.claimRefund.staticCall(alice.address, other.address), 'NothingToClaim');
       // Bob untouched
       expect(await depositEscrow.locked(bob.address)).to.equal(e18(200));
     });
@@ -105,19 +105,19 @@ describe('Escrows', function () {
 
   describe('QueuedShareEscrow', function () {
     it('enforces onlyVault, tranche bounds, and backed records', async function () {
-      await expectRevert(queuedEscrow.connect(other).lock(0, alice.address, e18(1)), 'OnlyVault');
-      await expectRevert(queuedEscrow.connect(other).consume(0, alice.address, e18(1)), 'OnlyVault');
-      await expectRevert(queuedEscrow.connect(other).releaseUnfilled(0, alice.address, e18(1)), 'OnlyVault');
-      await expectRevert(queuedEscrow.connect(other).claimUnfilled(0, alice.address, alice.address), 'OnlyVault');
+      await expectRevert(queuedEscrow.connect(other).lock.staticCall(0, alice.address, e18(1)), 'OnlyVault');
+      await expectRevert(queuedEscrow.connect(other).consume.staticCall(0, alice.address, e18(1)), 'OnlyVault');
+      await expectRevert(queuedEscrow.connect(other).releaseUnfilled.staticCall(0, alice.address, e18(1)), 'OnlyVault');
+      await expectRevert(queuedEscrow.connect(other).claimUnfilled.staticCall(0, alice.address, alice.address), 'OnlyVault');
 
-      await expectRevert(queuedEscrow.lock(2, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.consume(2, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.releaseUnfilled(2, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(queuedEscrow.claimUnfilled(2, alice.address, alice.address), 'InvalidTranche');
+      await expectRevert(queuedEscrow.lock.staticCall(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.consume.staticCall(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.releaseUnfilled.staticCall(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(queuedEscrow.claimUnfilled.staticCall(2, alice.address, alice.address), 'InvalidTranche');
 
-      await expectRevert(queuedEscrow.lock(0, ZERO, e18(1)), 'ZeroAddress');
-      await expectRevert(queuedEscrow.lock(0, alice.address, 0), 'ZeroAmount');
-      await expectRevert(queuedEscrow.lock(0, alice.address, e18(1)), 'UnbackedRecord');
+      await expectRevert(queuedEscrow.lock.staticCall(0, ZERO, e18(1)), 'ZeroAddress');
+      await expectRevert(queuedEscrow.lock.staticCall(0, alice.address, 0), 'ZeroAmount');
+      await expectRevert(queuedEscrow.lock.staticCall(0, alice.address, e18(1)), 'UnbackedRecord');
     });
 
     it('locks, consumes, releases unfilled, and claims once per account/tranche', async function () {
@@ -139,15 +139,15 @@ describe('Escrows', function () {
       expect(await queuedEscrow.totalObligation(0)).to.equal(e18(110));
 
       // Release unfilled
-      await expectRevert(queuedEscrow.releaseUnfilled(0, alice.address, e18(61)), 'InsufficientQueued');
+      await expectRevert(queuedEscrow.releaseUnfilled.staticCall(0, alice.address, e18(61)), 'InsufficientQueued');
       await queuedEscrow.releaseUnfilled(0, alice.address, e18(60));
       expect(await queuedEscrow.queued(0, alice.address)).to.equal(0n);
       expect(await queuedEscrow.unfilled(0, alice.address)).to.equal(e18(60));
       expect(await queuedEscrow.totalObligation(0)).to.equal(e18(110));
 
       // Claim validation & one-time claim
-      await expectRevert(queuedEscrow.claimUnfilled(0, alice.address, ZERO), 'ZeroAddress');
-      await expectRevert(queuedEscrow.claimUnfilled(0, bob.address, bob.address), 'NothingToClaim');
+      await expectRevert(queuedEscrow.claimUnfilled.staticCall(0, alice.address, ZERO), 'ZeroAddress');
+      await expectRevert(queuedEscrow.claimUnfilled.staticCall(0, bob.address, bob.address), 'NothingToClaim');
 
       const aliceBefore = await shares[0].balanceOf(alice.address);
       await queuedEscrow.claimUnfilled(0, alice.address, alice.address);
@@ -155,7 +155,7 @@ describe('Escrows', function () {
       expect(await queuedEscrow.unfilled(0, alice.address)).to.equal(0n);
       expect(await queuedEscrow.totalObligation(0)).to.equal(e18(50));
 
-      await expectRevert(queuedEscrow.claimUnfilled(0, alice.address, alice.address), 'NothingToClaim');
+      await expectRevert(queuedEscrow.claimUnfilled.staticCall(0, alice.address, alice.address), 'NothingToClaim');
 
       // Other account and tranche preserved
       expect(await queuedEscrow.queued(0, bob.address)).to.equal(e18(50));
@@ -165,20 +165,20 @@ describe('Escrows', function () {
 
   describe('ClaimEscrow', function () {
     it('enforces onlyVault, tranche bounds, and backed records', async function () {
-      await expectRevert(claimEscrow.connect(other).creditUSDC(alice.address, e18(1)), 'OnlyVault');
-      await expectRevert(claimEscrow.connect(other).creditShares(0, alice.address, e18(1)), 'OnlyVault');
-      await expectRevert(claimEscrow.connect(other).claimUSDC(alice.address, alice.address), 'OnlyVault');
-      await expectRevert(claimEscrow.connect(other).claimShares(0, alice.address, alice.address), 'OnlyVault');
+      await expectRevert(claimEscrow.connect(other).creditUSDC.staticCall(alice.address, e18(1)), 'OnlyVault');
+      await expectRevert(claimEscrow.connect(other).creditShares.staticCall(0, alice.address, e18(1)), 'OnlyVault');
+      await expectRevert(claimEscrow.connect(other).claimUSDC.staticCall(alice.address, alice.address), 'OnlyVault');
+      await expectRevert(claimEscrow.connect(other).claimShares.staticCall(0, alice.address, alice.address), 'OnlyVault');
 
-      await expectRevert(claimEscrow.creditUSDC(ZERO, e18(1)), 'ZeroAddress');
-      await expectRevert(claimEscrow.creditUSDC(alice.address, 0), 'ZeroAmount');
-      await expectRevert(claimEscrow.creditUSDC(alice.address, e18(1)), 'UnbackedRecord');
+      await expectRevert(claimEscrow.creditUSDC.staticCall(ZERO, e18(1)), 'ZeroAddress');
+      await expectRevert(claimEscrow.creditUSDC.staticCall(alice.address, 0), 'ZeroAmount');
+      await expectRevert(claimEscrow.creditUSDC.staticCall(alice.address, e18(1)), 'UnbackedRecord');
 
-      await expectRevert(claimEscrow.creditShares(2, alice.address, e18(1)), 'InvalidTranche');
-      await expectRevert(claimEscrow.claimShares(2, alice.address, alice.address), 'InvalidTranche');
-      await expectRevert(claimEscrow.creditShares(1, ZERO, e18(1)), 'ZeroAddress');
-      await expectRevert(claimEscrow.creditShares(1, alice.address, 0), 'ZeroAmount');
-      await expectRevert(claimEscrow.creditShares(1, alice.address, e18(1)), 'UnbackedRecord');
+      await expectRevert(claimEscrow.creditShares.staticCall(2, alice.address, e18(1)), 'InvalidTranche');
+      await expectRevert(claimEscrow.claimShares.staticCall(2, alice.address, alice.address), 'InvalidTranche');
+      await expectRevert(claimEscrow.creditShares.staticCall(1, ZERO, e18(1)), 'ZeroAddress');
+      await expectRevert(claimEscrow.creditShares.staticCall(1, alice.address, 0), 'ZeroAmount');
+      await expectRevert(claimEscrow.creditShares.staticCall(1, alice.address, e18(1)), 'UnbackedRecord');
     });
 
     it('credits and claims USDC and shares once while preserving other credits', async function () {
@@ -194,22 +194,22 @@ describe('Escrows', function () {
       expect(await claimEscrow.totalUSDC()).to.equal(e18(150));
       expect(await claimEscrow.totalShares(1)).to.equal(e18(75));
 
-      await expectRevert(claimEscrow.claimUSDC(alice.address, ZERO), 'ZeroAddress');
-      await expectRevert(claimEscrow.claimShares(1, alice.address, ZERO), 'ZeroAddress');
-      await expectRevert(claimEscrow.claimUSDC(other.address, other.address), 'NothingToClaim');
-      await expectRevert(claimEscrow.claimShares(1, other.address, other.address), 'NothingToClaim');
+      await expectRevert(claimEscrow.claimUSDC.staticCall(alice.address, ZERO), 'ZeroAddress');
+      await expectRevert(claimEscrow.claimShares.staticCall(1, alice.address, ZERO), 'ZeroAddress');
+      await expectRevert(claimEscrow.claimUSDC.staticCall(other.address, other.address), 'NothingToClaim');
+      await expectRevert(claimEscrow.claimShares.staticCall(1, other.address, other.address), 'NothingToClaim');
 
       const aliceUsdcBefore = await usdc.balanceOf(alice.address);
       await claimEscrow.claimUSDC(alice.address, alice.address);
       expect(await usdc.balanceOf(alice.address) - aliceUsdcBefore).to.equal(e18(100));
       expect(await claimEscrow.totalUSDC()).to.equal(e18(50));
-      await expectRevert(claimEscrow.claimUSDC(alice.address, alice.address), 'NothingToClaim');
+      await expectRevert(claimEscrow.claimUSDC.staticCall(alice.address, alice.address), 'NothingToClaim');
 
       const aliceShareBefore = await shares[1].balanceOf(alice.address);
       await claimEscrow.claimShares(1, alice.address, alice.address);
       expect(await shares[1].balanceOf(alice.address) - aliceShareBefore).to.equal(e18(50));
       expect(await claimEscrow.totalShares(1)).to.equal(e18(25));
-      await expectRevert(claimEscrow.claimShares(1, alice.address, alice.address), 'NothingToClaim');
+      await expectRevert(claimEscrow.claimShares.staticCall(1, alice.address, alice.address), 'NothingToClaim');
 
       // Bob's credits preserved
       expect(await claimEscrow.usdcCredit(bob.address)).to.equal(e18(50));

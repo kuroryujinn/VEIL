@@ -37,7 +37,9 @@ Use a unique branch and checkout/worktree for each person. Record owned paths an
 
 ## 3. Locked Handoff Interface (`IEphirumVault.sol`)
 
-**Proposed ABI v2 — freeze after both people approve Day 1.** The idle-only core implements this base ABI plus additive draft delivery, cancellation and close APIs in `contracts/src/interfaces/IEphirumVault.sol`. Local core tests pass; the additive interface remains **unfrozen** pending joint approval and Person B consumer integration. See `contracts/README.md` for current scope and verification limits.
+**Proposed ABI v2 — freeze after both people approve Day 1.** The strategy-integrated core implements this base ABI plus additive draft delivery, cancellation and close APIs in `contracts/src/interfaces/IEphirumVault.sol`. Local core tests pass; the additive interface remains **unfrozen** pending joint approval and Person B consumer integration. See `contracts/README.md` for current scope and verification limits.
+
+Close phases: Open=0, Sealed=1, Ready=2, Unwinding=3. The keeper advances until Open; it must not assume exactly two transactions.
 
 Constants: `ALPHA = 0`, `PRIME = 1`; all assets/shares are 18-decimal base units, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. Expose these as public constants on the implementation; Solidity interfaces cannot declare state constants. For the handoff, requests and pulls return no value; successful receipts and events establish completion.
 
@@ -134,9 +136,9 @@ Each escrow has one immutable vault, narrowly scoped transfers, caller-specific 
 
 ### Sprint 3 — adapters and testnet
 
-- Pin BSC **mainnet fork chain 56** block/addresses separately from **testnet chain 97** deployments. Never point production markets at testnet or label a local fork receipt a testnet receipt.
+- This release is **BSC testnet chain 97 only**. No mainnet RPCs, deployed market addresses or fork tests are used. Deploy explicitly labelled mock markets/yield until a real chain-97 market is verified. The core rejects all chains except 97 and local test chain 31337.
 - Verify Aave Pool/aToken and Venus Comptroller/vToken addresses, code, underlying, decimals, proxy implementation, market status, supply caps and liquidity. Venus checks return codes and accrues before exchange-rate marking; both verify actual token deltas.
-- Run pinned Aave V3/Venus fork tests, partial/outage unwind, pause, recovery, fee-waiver, stale/impairment mark and wind-down drills. Use mocks on testnet where real markets are unavailable and label them explicitly.
+- Run mock Aave/Venus/Pancake integration, partial/outage unwind, pause, recovery, fee-waiver, stale/impairment mark and wind-down drills; then verify the deployed mock-yield flow on chain 97 with actual receipts.
 - Only after a real deployment, export chain ID, block/hash, deployer, asset/decimals, vault, two shares, escrows, adapters, ABI version, source commit and deployment receipts to `deployments/bscTestnet.core.json`. No keys, RPC secrets or placeholder addresses.
 
 ### Sprint 4 — decoupled reporting

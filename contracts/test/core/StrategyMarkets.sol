@@ -16,6 +16,7 @@ contract MockAaveMarket is IAaveV3Pool {
     uint256 internal configuration = 1 << 56; // RESERVE_ACTIVE
     uint128 internal virtualCash;
     bool internal failWithdraw;
+    bool public wrongReport;
 
     constructor(IERC20 asset_, CoreTestAsset receipt_) {
         asset = asset_;
@@ -39,8 +40,9 @@ contract MockAaveMarket is IAaveV3Pool {
         CoreTestAsset(address(asset)).burn(address(receipt), amount);
         CoreTestAsset(address(asset)).mint(to, amount);
         virtualCash -= uint128(amount);
-        return amount;
+        return wrongReport ? amount + 1 : amount;
     }
+    function setWrongReport(bool value) external { wrongReport = value; }
 
     function getReserveAToken(address asset_) external view returns (address) {
         return asset_ == address(asset) ? address(receipt) : address(0);
@@ -86,6 +88,9 @@ contract MockVenusMarket is ERC20, IVenusCoreToken, IVenusComptroller {
     uint256 public exchangeRateStored = MANTISSA;
     uint256 public getCash;
     uint256 public returnCode;
+    uint256 public mintCode;
+    uint256 public redeemCode;
+    uint256 public pendingYield;
     bool public failWithdraw;
     uint256 public accrueCalls;
     bool public isListed = true;
@@ -112,11 +117,16 @@ contract MockVenusMarket is ERC20, IVenusCoreToken, IVenusComptroller {
 
     function accrueInterest() external returns (uint256) {
         accrueCalls++;
+        if (pendingYield != 0 && returnCode == 0) {
+            uint256 amount = pendingYield; pendingYield = 0;
+            underlyingAsset.mint(address(this), amount); getCash += amount;
+            exchangeRateStored += Math.mulDiv(amount, MANTISSA, totalSupply());
+        }
         return returnCode;
     }
 
     function mint(uint256 mintAmount) external returns (uint256) {
-        if (returnCode != 0) return returnCode;
+        if (mintCode != 0) return mintCode;
         require(underlyingAsset.transferFrom(msg.sender, address(this), mintAmount), "Transfer failed");
         uint256 tokens = Math.mulDiv(mintAmount, MANTISSA, exchangeRateStored);
         _mint(msg.sender, tokens);
@@ -125,7 +135,7 @@ contract MockVenusMarket is ERC20, IVenusCoreToken, IVenusComptroller {
     }
 
     function redeemUnderlying(uint256 redeemAmount) external returns (uint256) {
-        if (returnCode != 0) return returnCode;
+        if (redeemCode != 0) return redeemCode;
         require(!failWithdraw, "Withdraw failed");
         require(redeemAmount <= getCash, "Insufficient cash");
         uint256 tokens = Math.mulDiv(redeemAmount, MANTISSA, exchangeRateStored, Math.Rounding.Ceil);
@@ -137,7 +147,7 @@ contract MockVenusMarket is ERC20, IVenusCoreToken, IVenusComptroller {
     }
 
     function redeem(uint256 redeemTokens) external returns (uint256) {
-        if (returnCode != 0) return returnCode;
+        if (redeemCode != 0) return redeemCode;
         require(!failWithdraw, "Withdraw failed");
         uint256 underlyingAmount = Math.mulDiv(redeemTokens, exchangeRateStored, MANTISSA);
         require(underlyingAmount <= getCash, "Insufficient cash");
@@ -174,8 +184,12 @@ contract MockVenusMarket is ERC20, IVenusCoreToken, IVenusComptroller {
     }
 
     function setReturnCode(uint256 code) external {
-        returnCode = code;
+        returnCode = code; mintCode = code; redeemCode = code;
     }
+    function setErrorCodes(uint256 accrual, uint256 mint_, uint256 redeem_) external {
+        returnCode = accrual; mintCode = mint_; redeemCode = redeem_;
+    }
+    function queueYield(uint256 amount) external { pendingYield = amount; }
 
     function setListed(bool listed) external {
         isListed = listed;

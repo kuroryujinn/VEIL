@@ -1,65 +1,64 @@
-# Person A two-tranche implementation task
+# Person A completed vault integration
 
-User-approved behavior: only Alpha and Prime. Prime receives its 3.65% annual
-income target first; Alpha receives the remaining gains after the existing 10%
-performance fee. Losses exhaust Alpha before any loss touches Prime. The user
-selected a 50% minimum Alpha backing floor for flows. A loss can breach that
-floor without assigning losses early to Prime; recovery preserves the current
-exact ratio for exits and rejects ordinary deposits.
+User-approved scope: Alpha/Prime only, 50% Alpha flow floor, Alpha-first losses,
+Prime3.65% annual target, residual Alpha gains, 10% performance fee. Integrate
+existing adapters, finish core controls, deploy mock yield on BSC testnet97 only,
+verify E2E and push. No mainnet operation/configuration. Wrapped/Zama consumer
+implementation remains Person B's responsibility. Off-chain reporting is separate.
 
-## Ownership and isolation
+## Ownership and delegation
 
-Coordinator: `person-a/core`, `/home/ahir/Projects/VEIL-worktrees/person-a-core`.
-Owns vault/model/interface, integration tests except Escrows.cjs, shared docs/config
-and canonical graph outputs. Source is integrated sequentially on this branch.
+Coordinator: person-a/core, /home/ahir/Projects/VEIL-worktrees/person-a-core.
+Owns vault, StrategyBook.sol, shared interface/config/docs/ABIs/manifests, deployment
+runner and integration tests, canonical graph outputs.
+Antigravity worker: person-a/adapters, separate sibling VEIL-worktrees/person-a-adapters.
+Assigned only imported Aave/Pancake/VaultAdapter, new VenusCoreAdapter, StrategyMarkets
+and standalone Adapters.t.sol. Shared source contract: normalized asset/vault/sync/
+mark/liquidity/supply/withdraw API; Book is child adapter owner, core owns Book.
+Worker delivered24d532d, integrated sequentially as87be1a6 after review. Its12 standalone
+adapter tests passed. Coordinator then took serialized ownership for integration
+hardening (actual reserve deltas, receipt-balance replacement, exact Venus redemption).
+Worker's later read-only review found replacement/interest timing edge cases; both
+were fixed with direct regressions. Worker graphs remained local/unstaged. No worker
+branch/worktree was deleted. Earlier escrow changes were also delegated and reviewed.
 
-Antigravity worker: `person-a/two-escrows`, separate worktree
-`/home/ahir/Projects/VEIL-worktrees/person-a-two-escrows`.
-Assigned writes: QueuedShareEscrow.sol, ClaimEscrow.sol, DepositEscrow.sol if needed,
-and contracts/test/core/Escrows.cjs. Exact dependency: two-slot order [Alpha, Prime],
-constructor arrays IERC20[2], valid indices 0/1, unchanged credit/custody methods.
-Worker delivered f1d65fa, reviewed and integrated as b705e49. It reported its tests
-blocked by the pre-migration vault; the coordinator's integrated escrow tests pass.
-Worker graph changes remain local and unstaged; no worktree or branch was deleted.
-The earlier initial escrow implementation/review was also performed through agy.
+## Acceptance and technical choices
 
-## Compatibility
+- Stable two-slot state and draft ABI_VERSION2-draft-two-tranche-strategies.
+- Immutable Book, strict fresh marks, 50% caps per lending venue, two-day changes,
+  zero receipt balance before replacement, explicit zero impairment and delayed
+  restoration, active-cash/fee reserve checks, permanent wind-down with exits open.
+- One-time constructor-equivalent bootstrap requires epoch1 and no active/pending
+  assets or shares. Later configuration uses delay. Canonical epoch stays7days.
+- Close0/1/3/2: fresh frozen mark, idle cash, Aave then Venus cursor, actual received
+  funding, common fill, then burns and ordered deposits. Failure/abort/resume/drills
+  preserve custody and credits. Quotes/returns alone do not fund cash obligations.
+- Testnet-only30second subclass labels all mock assets/markets/yield. Actual deployment
+  evidence is exported only after chain97 receipt, custody, conservation and claim
+  replay checks. Chain97 signing and real RPC chain validation precede transactions.
+- Key is in an ignored600-permission .env.testnet, never printed/staged. A fresh
+  deployer was authorized by the user and funded with0.1testBNB. Public journal lives
+  in ignored contracts/cache and supports step/transaction resumption.
+- viaIR is required to satisfy EVM initcode/runtime limits with an embedded Book.
+  Explicit initcode-size tests include constructor arguments. Escrow error-selector
+  assertions use static calls to avoid the FHE provider's viaIR estimate-error wrapper.
 
-- ABI_VERSION: `2-draft-two-tranche-idle`, unfrozen pending Person B agreement.
-- Alpha=0, Prime=1; no Core token, getter, accounting target or third custody slot.
-- Two-element constructor/batcher arrays are breaking changes requiring new
-  deployment and consumer migration. No deployed-state migration is claimed.
-- Shared PERSONA/PERSONB/PROJECT specifications now describe two legs; Person B
-  owns migration of its code. No writes touched forbidden B-owned directories or
-  frozen frontend/ConfidentialAsset.sol/vault.cjs/src/test paths.
-- The frozen legacy suite cannot deploy its old three-slot fixture. Its wrapper
-  functional checks now run independently in owned core tests; the frozen file
-  remains untouched and is not silently presented as passing.
+Local regression gate:55 Hardhat tests including32 EVM/BigInt scenarios,17 strategy
+fault/lifecycle cases, constructor bootstrap and real OZ timelock handoff;16 Foundry
+tests (12 adapter units +800 fuzz cases across4 tests,32 use FFI BigInt);16 model
+Node/tsx tests. Compiler and diff checks pass. Deployment runner preflight verified
+actual chain97, funded signer, gas budget and deployment code-size limits. Final
+on-chain receipts and readback are recorded separately in the deployment manifest.
 
-## Acceptance evidence
+No Person B/frozen legacy implementation paths changed. Old vault.cjs fixture is
+incompatible with two-slot constructor/API; independent wrapper compatibility tests
+remain in the core suite. ABI joint freeze, confidential zero-rate policy, browser
+flows, reporting and independent audit are not claimed. Existing dependency
+advisories remain (20 development advisories at last install); no broad upgrades.
 
-`npm run test:all` in contracts passes: compile; 35 Hardhat tests including 32
-seeded EVM/BigInt scenarios and contract-batcher end-to-end flows; 4 Foundry fuzz
-tests with 800 cases (32 use the BigInt FFI oracle); 16 Node/tsx model tests.
-Strict TypeScript check passes for the model and oracle. Explicit regression:
-50/50 pool -> losses 20, 30, 10 -> remaining balances 30/50, 0/50, 0/40. Income
-shortfalls never debit Alpha to manufacture a guaranteed Prime payment.
-
-Graphify is refreshed after the refactor; see handoff for extraction warnings.
-No live deployment, adapter integration, browser/wallet acceptance, ABI freeze,
-independent audit or Vitest migration is claimed. Existing dependency advisories
-remain documented in contracts/README.md. The earlier architecture document is
-marked historical; PROJECT.md is the current two-tranche specification.
-
-Final graph refresh: 659 nodes / 1,195 edges; 11 missing-source metadata warnings,
-two existing files without symbols, and changed community labels. Code refresh is
-AST-only; prose may retain prior semantic indexing. Vault runtime: 19848 bytes
-(measured from the pinned compiler artifact).
-
-Antigravity output verification: all three saved reports were compared with their
-commits and integrated source. The latest report accurately disclosed that worker
-compilation/tests were blocked until the vault constructor changed; the integrated
-suite resolves that dependency. The earlier static review's credit-acknowledgement
-concern was hardened, its fee-waiver question matches the specified policy, and
-accepted governance handover now clears its timestamp. No separate nomination
-cancellation API was added; it was an optional observation, not a custody defect.
+Final deploy-runner review (Antigravity, read-only) found no blocking issue. Its
+resume-confirmation observation was fixed: resumed receipts also wait two blocks
+and their block hash is checked. Reverted journal steps fail closed for manual
+review. Private files were excluded from every review prompt and Git stage.
+Graph refresh:998 nodes/1868edges,20 missing-source metadata warnings; AST-only
+refresh retains prior prose semantics, two pre-existing files yield no symbols.
