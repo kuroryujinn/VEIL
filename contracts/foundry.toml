@@ -1,0 +1,11 @@
+[profile.default]
+solc_version = "0.8.30"
+evm_version = "paris"
+optimizer = true
+libs = ["node_modules"]
+remappings = ["@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"]
+
+[profile.fork]
+test = "fork-test"
+# The deployed Aave Pool uses opcodes introduced after Paris.
+evm_version = "prague"

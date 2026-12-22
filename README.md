@@ -12,4 +12,4 @@ The vault is designed to supply assets to lending markets and process eligible w
 
 ## Project status
 
-Ephirum is in the design phase. This repository contains the project overview and [v1 architecture and system design](docs/superpowers/specs/2026-12-22-ephirum-v1-design.md). Contracts, deployment instructions, and a user interface are pending.
+The repository contains the [v1 architecture](docs/superpowers/specs/2026-12-22-ephirum-v1-design.md), a frontend preview, and initial [Aave V3 and PancakeSwap V3 adapters](contracts/README.md). Vault integration and deployment are pending.
