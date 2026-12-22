@@ -19,6 +19,6 @@ subtask(TASK_COMPILE_SOLIDITY_GET_SOURCE_PATHS).setAction(async (_, hre, runSupe
   return paths;
 });
 module.exports = {
-  solidity: { version: '0.8.34', settings: { viaIR: true, optimizer: { enabled: true, runs: 200 }, evmVersion: 'cancun' } },
+  solidity: { version: '0.8.34', settings: { viaIR: true, optimizer: { enabled: true, runs: 20 }, evmVersion: 'cancun' } },
   paths: { sources: './src', tests: './test/core' },
 };

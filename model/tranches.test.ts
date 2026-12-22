@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { markTranches, mintShares, redeemShares, YEAR, order, type Ledger } from './tranches'
+import {
+  markTranches, markTranchesContinuous, dynamicPrimeRateBps, defaultCurve,
+  DEFAULT_MIN_MARK_INTERVAL, mintShares, redeemShares, YEAR, order, type Ledger,
+} from './tranches'
 const unit = 10n ** 18n
 const ledger: Ledger = {
   Alpha: { assets: 60_000n * unit, shares: 60_000n * unit },
@@ -61,4 +64,81 @@ test('pricing floors, rejects zero NAV dilution, overflow-free bigint and invali
   assert.throws(() => redeemShares(4n, 10n, 3n))
   assert.throws(() => markTranches({ ...defaults, feeBps: 10_001n }))
   assert.throws(() => markTranches({ ...defaults, grossAssets: -1n }))
+})
+
+test('dynamicPrimeRateBps follows kinked utilization curve', () => {
+  assert.equal(dynamicPrimeRateBps(0n, 0n), defaultCurve.baseRateBps)
+  assert.equal(dynamicPrimeRateBps(100n * unit, 0n), 300n)
+  assert.equal(dynamicPrimeRateBps(75n * unit, 25n * unit), 350n)
+  assert.equal(dynamicPrimeRateBps(50n * unit, 50n * unit), 400n)
+  assert.equal(dynamicPrimeRateBps(25n * unit, 75n * unit), 700n)
+  assert.equal(dynamicPrimeRateBps(0n, 100n * unit), 1000n)
+  assert.throws(() => dynamicPrimeRateBps(50n * unit, 50n * unit, { ...defaultCurve, kinkBps: 0n }))
+  assert.throws(() => dynamicPrimeRateBps(50n * unit, 50n * unit, { ...defaultCurve, kinkBps: 10_000n }))
+})
+
+test('markTranchesContinuous enforces minMarkInterval to avoid dust truncation', () => {
+  assert.equal(DEFAULT_MIN_MARK_INTERVAL, 60n)
+  const skipped = markTranchesContinuous({ ...defaults, elapsedSeconds: 59n })
+  assert.equal(skipped.marked, false)
+  assert.equal(skipped.pnl, 0n)
+  assert.equal(skipped.newFee, 0n)
+  assert.deepEqual(skipped.assets, { Alpha: 60_000n * unit, Prime: 40_000n * unit })
+  const executed = markTranchesContinuous({ ...defaults, elapsedSeconds: 60n })
+  assert.equal(executed.marked, true)
+  assert.ok(executed.assets.Prime > 40_000n * unit)
+})
+
+test('markTranchesContinuous charges hurdle fee only on excess above recovery and Prime target', () => {
+  // 60k Alpha / 40k Prime => u = 40% => rate = 300 + (4000 * 100 / 5000) = 380 bps
+  // Annual Prime target = 40,000 * 3.8% = 1,520
+  const r = markTranchesContinuous({
+    ledger, grossAssets: 104_000n * unit, unpaidFees: 0n, lossCarryforward: 0n,
+    elapsedSeconds: YEAR, feeBps: 1000n,
+  })
+  assert.equal(r.marked, true)
+  assert.equal(r.primeRateBps, 380n)
+  assert.equal(r.assets.Prime, 41_520n * unit)
+  // Excess = 4,000 - 1,520 = 2,480; Fee = 10% = 248
+  assert.equal(r.newFee, 248n * unit)
+  assert.equal(r.assets.Alpha, 62_232n * unit)
+  assert.equal(r.assets.Alpha + r.assets.Prime + r.unpaidFees, 104_000n * unit)
+
+  // Recovery case: PnL <= LCF + Prime target => 0 fee
+  const lossLedger: Ledger = { Alpha: { assets: 58_000n * unit, shares: 60_000n * unit }, Prime: ledger.Prime }
+  const rec = markTranchesContinuous({
+    ledger: lossLedger, grossAssets: 101_000n * unit, unpaidFees: 0n, lossCarryforward: 2_000n * unit,
+    elapsedSeconds: YEAR, feeBps: 1000n,
+  })
+  assert.equal(rec.lossCarryforward, 0n)
+  assert.equal(rec.newFee, 0n)
+  assert.equal(rec.assets.Alpha + rec.assets.Prime + rec.unpaidFees, 101_000n * unit)
+})
+
+test('markTranchesContinuous conserves value across 7-day mixed P&L', () => {
+  const DAY = 86_400n
+  let cur: Ledger = {
+    Alpha: { assets: 50_000n * unit, shares: 50_000n * unit },
+    Prime: { assets: 50_000n * unit, shares: 50_000n * unit },
+  }
+  let unpaidFees = 0n
+  let lcf = 0n
+  const deltas = [1_000n, 10n, -500n, 300n, 400n, 1_200n, -60_000n].map(x => x * unit)
+  for (const delta of deltas) {
+    const gross = cur.Alpha.assets + cur.Prime.assets + unpaidFees + delta
+    const m = markTranchesContinuous({
+      ledger: cur, grossAssets: gross, unpaidFees, lossCarryforward: lcf,
+      elapsedSeconds: DAY, feeBps: 1000n,
+    })
+    assert.equal(m.marked, true)
+    assert.equal(m.assets.Alpha + m.assets.Prime + m.unpaidFees, gross)
+    cur = {
+      Alpha: { assets: m.assets.Alpha, shares: cur.Alpha.shares },
+      Prime: { assets: m.assets.Prime, shares: cur.Prime.shares },
+    }
+    unpaidFees = m.unpaidFees
+    lcf = m.lossCarryforward
+  }
+  assert.equal(cur.Alpha.assets, 0n)
+  assert.ok(cur.Prime.assets < 50_000n * unit)
 })

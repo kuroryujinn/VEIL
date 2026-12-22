@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 require('tsx/cjs');
-const { markTranches, settleEpoch, pilot, order } = require('../../../model/reference.ts');
+const { markTranchesContinuous, settleEpoch, pilot, order } = require('../../../model/reference.ts');
 const { setup, requestDeposit, requestRedeem, seal, backing, U, seedAmounts } = require('./Vault.cjs');
 describe('Solidity versus independent BigInt reference', function () {
   this.timeout(120000);
@@ -9,7 +9,7 @@ describe('Solidity versus independent BigInt reference', function () {
     const next = max => { rng = (rng * 1664525n + 1013904223n) % (1n << 32n); return rng % max; };
     for (let scenario = 0; scenario < 32; scenario++) {
       const c = await setup(true);
-      const oldTime = await c.vault.lastFinalizedAt();
+      const oldTime = await c.vault.lastMarkedAt();
       const original = Object.fromEntries(order.map((t, i) => [t, { assets: seedAmounts[i], shares: seedAmounts[i] }]));
       const requested = order.map((t, i) => next(seedAmounts[i] / U) * U + next(7n));
       const deposits = Object.fromEntries(order.map(t => [t, { amount: next(300n) * U + next(3n), minShares: next(400n) * U }]));
@@ -23,8 +23,8 @@ describe('Solidity versus independent BigInt reference', function () {
       else await c.token.burn(c.vault.target, 100000n * U - gross);
       await seal(c);
       const snapshot = await c.vault.frozenClose();
-      const mark = markTranches({ ledger: original, grossAssets: gross, unpaidFees: 0n, lossCarryforward: 0n,
-        elapsedSeconds: snapshot.markedAt - oldTime, ...pilot });
+      const mark = markTranchesContinuous({ ledger: original, grossAssets: gross, unpaidFees: 0n, lossCarryforward: 0n,
+        elapsedSeconds: snapshot.markedAt - oldTime, feeBps: pilot.feeBps });
       for (let i = 0; i < 2; i++) assert.equal(snapshot.assets[i], mark.assets[order[i]], `mark ${scenario}/${i}`);
       const frozen = Object.fromEntries(order.map(t => [t, { ...original[t], assets: mark.assets[t] }]));
       const expected = settleEpoch({ ledger: frozen, idleCash: gross, unpaidFees: mark.unpaidFees, coverage: pilot,

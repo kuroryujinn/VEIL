@@ -26,7 +26,11 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     // Bounded totals make exact rational coverage cross-products fit uint256.
     uint256 public constant MAX_ACCOUNTING = type(uint128).max;
     uint256 public constant feeBps = 1000;
-    uint256 public constant primeAprBps = 365;
+    uint256 internal constant baseRateBps = 300;
+    uint256 internal constant slope1Bps = 100;
+    uint256 internal constant slope2Bps = 600;
+    uint256 internal constant kinkBps = 5000;
+    uint256 public constant minMarkInterval = 60;
     uint256 public constant minAlphaWeightBps = 5000;
     string public constant ABI_VERSION = "2-draft-two-tranche-strategies";
 
@@ -57,6 +61,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
     uint256 public override epoch = 1;
     uint256 public openedAt;
     uint256 public lastFinalizedAt;
+    uint256 public lastMarkedAt;
     uint256 public closeStartedAt;
     Phase public override phase;
     bool public paused;
@@ -127,6 +132,17 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         claimEscrow = new ClaimEscrow(asset_, tokens, address(this));
         openedAt = block.timestamp;
         lastFinalizedAt = block.timestamp;
+        lastMarkedAt = block.timestamp;
+    }
+
+    function dynamicPrimeRateBps(uint256 alphaAssets, uint256 primeAssets) internal pure returns (uint256) {
+        uint256 total = alphaAssets + primeAssets;
+        if (total == 0) return baseRateBps;
+        uint256 u = (primeAssets * BPS) / total;
+        uint256 raw = u <= kinkBps
+            ? baseRateBps + (u * slope1Bps) / kinkBps
+            : baseRateBps + slope1Bps + ((u - kinkBps) * slope2Bps) / (BPS - kinkBps);
+        return raw > BPS ? BPS : raw;
     }
 
     function epochDuration() public view virtual override returns (uint256) { return EPOCH_DURATION; }
@@ -272,14 +288,13 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         emit TerminalSurplusQuarantined(surplus);
     }
     function beginClose() external override nonReentrant open {
-        if (block.timestamp < openedAt + epochDuration()) revert InvalidState();
         strategyBook.sync();
         Snapshot memory s;
         s.gross = grossActiveAssets();
         if (s.gross > MAX_ACCOUNTING) revert AccountingLimit();
         s.fees = Math.min(s.gross, unpaidFees);
         s.loss = lossCarryforward;
-        s.markedAt = block.timestamp;
+        uint256 elapsed = block.timestamp - lastMarkedAt;
         uint256 markedNet = s.gross - s.fees;
         uint256 live;
         for (uint8 t; t < 2; ++t) {
@@ -288,28 +303,33 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             if (s.supply[t] != 0) ++live;
         }
         if (live == 0 && markedNet != 0) revert InvalidState();
-        if (markedNet < baseline) {
-            uint256 loss = baseline - markedNet;
-            // Pooled carryforward is bounded too; fail closed before a uint256 overflow.
-            if (loss > MAX_ACCOUNTING - s.loss) revert AccountingLimit();
-            s.loss += loss;
-            for (uint8 t; t < 2; ++t) {
-                uint256 absorbed = Math.min(loss, s.assets[t]);
-                s.assets[t] -= absorbed; loss -= absorbed;
+        if (elapsed >= minMarkInterval) {
+            s.markedAt = block.timestamp;
+            if (markedNet < baseline) {
+                uint256 loss = baseline - markedNet;
+                // Pooled carryforward is bounded too; fail closed before a uint256 overflow.
+                if (loss > MAX_ACCOUNTING - s.loss) revert AccountingLimit();
+                s.loss += loss;
+                for (uint8 t; t < 2; ++t) {
+                    uint256 absorbed = Math.min(loss, s.assets[t]);
+                    s.assets[t] -= absorbed; loss -= absorbed;
+                }
+            } else if (markedNet > baseline) {
+                uint256 profit = markedNet - baseline;
+                uint256 recovered = Math.min(profit, s.loss);
+                s.loss -= recovered;
+                uint256 rateBps = dynamicPrimeRateBps(trancheAssets[ALPHA], trancheAssets[PRIME]);
+                uint256 target = Math.mulDiv(trancheAssets[PRIME], rateBps * elapsed, BPS * YEAR);
+                uint256 allocated = s.supply[PRIME] == 0 ? 0 : Math.min(profit, target);
+                s.assets[PRIME] += allocated;
+                uint256 excess = profit > recovered + allocated ? profit - recovered - allocated : 0;
+                s.newFee = Math.mulDiv(excess, feeBps, BPS);
+                s.fees += s.newFee;
+                uint256 remainder = profit - allocated - s.newFee;
+                for (uint8 t; t < 2; ++t) if (s.supply[t] != 0) { s.assets[t] += remainder; break; }
             }
-        } else if (markedNet > baseline) {
-            uint256 profit = markedNet - baseline;
-            uint256 recovered = Math.min(profit, s.loss);
-            s.loss -= recovered;
-            s.newFee = Math.mulDiv(profit - recovered, feeBps, BPS);
-            s.fees += s.newFee;
-            uint256 gain = profit - s.newFee;
-            uint256 elapsed = block.timestamp - lastFinalizedAt;
-            uint256 target = Math.mulDiv(trancheAssets[PRIME], primeAprBps * elapsed, BPS * YEAR);
-            uint256 allocated = s.supply[PRIME] == 0 ? 0 : Math.min(gain, target);
-            s.assets[PRIME] += allocated;
-            gain -= allocated;
-            for (uint8 t; t < 2; ++t) if (s.supply[t] != 0) { s.assets[t] += gain; break; }
+        } else {
+            s.markedAt = lastMarkedAt;
         }
         s.net = s.gross - s.fees;
         s.recovery = !_compliant(s.assets) || strategyBook.hasImpairment();
@@ -465,6 +485,7 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
         lossCarryforward = s.loss;
         recoveryMode = !_compliant(remaining);
         lastFinalizedAt = block.timestamp;
+        lastMarkedAt = s.markedAt;
         emit EpochClosed(epoch, s.gross, s.newFee, fillFraction, baseline);
         ++epoch;
         depositBatchers = nextDepositBatchers;

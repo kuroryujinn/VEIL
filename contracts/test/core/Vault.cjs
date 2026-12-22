@@ -159,15 +159,17 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
   });
   it('marks annual pilot gains and collects fees without creating an artificial loss', async function () {
     const c = await setup(true); await c.token.mint(c.vault.target, 4000n * U);
-    await at(Number(await c.vault.lastFinalizedAt()) + YEAR);
+    await at(Number(await c.vault.lastMarkedAt()) + YEAR);
     await c.vault.beginClose(); await c.vault.advanceClose(); await c.vault.advanceClose();
-    assert.equal(await c.vault.unpaidFees(), 400n * U);
-    assert.equal(await c.vault.baseline(), 103600n * U);
-    assert.equal(await c.vault.trancheAssets(1), 41460n * U);
-    assert.equal(await c.vault.trancheAssets(0), 62140n * U);
-    await c.vault.collectFees(400n * U, c.gov.address); await close(c);
+    // 60k Alpha / 40k Prime => u=40% => rate=380 bps => Prime target ~1,520, excess ~2,480, 10% hurdle fee ~248
+    const fees = await c.vault.unpaidFees();
+    const base = await c.vault.baseline();
+    assert.ok(fees > 247n * U && fees <= 248n * U);
+    assert.equal(base, 104000n * U - fees);
+    assert.equal(await c.vault.trancheAssets(0) + await c.vault.trancheAssets(1), base);
+    await c.vault.collectFees(fees, c.gov.address); await close(c);
     assert.equal(await c.vault.lossCarryforward(), 0n);
-    assert.equal(await c.vault.baseline(), 103600n * U);
+    assert.equal(await c.vault.baseline(), base);
     await assert.rejects(c.vault.collectFees(1n, c.gov.address));
   });
   it('absorbs losses junior-first, preserves zero-NAV shares and recovers losses fee-free', async function () {
@@ -189,7 +191,8 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
   });
   it('permanently waives insolvent fees', async function () {
     const c = await setup(true); await c.token.mint(c.vault.target, 4000n * U); await close(c);
-    assert.equal(await c.vault.unpaidFees(), 400n * U);
+    const fees = await c.vault.unpaidFees();
+    assert.ok(fees > 390n * U && fees <= 400n * U);
     await c.token.burn(c.vault.target, 103900n * U); await close(c);
     assert.equal(await c.vault.unpaidFees(), 100n * U);
     assert.equal(await c.vault.baseline(), 0n);
@@ -264,7 +267,7 @@ describe('Core vault end to end (idle assets, local EVM)', function () {
     await assert.rejects(ethers.deployContract('EphirumVault', [c.token.target, [b[0], b[0]]]));
     for (const [t, a] of [[2, 1n], [0, 0n]]) await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(t, a, 0));
     await assert.rejects(c.vault.connect(c.batchers[0]).requestDeposit(0, 1n << 128n, 0));
-    await assert.rejects(c.vault.beginClose()); await assert.rejects(c.vault.advanceClose());
+    await assert.rejects(c.vault.advanceClose());
     await assert.rejects(c.vault.connect(c.stranger).setPaused(true));
     await c.vault.proposeGovernance(c.replacement.address);
     await assert.rejects(c.vault.connect(c.replacement).acceptGovernance());

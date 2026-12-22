@@ -1,7 +1,10 @@
 /** Plaintext settlement reference; amounts are bigint 18-decimal base units. */
 import { BPS, order, markTranches, mintShares, redeemShares, type Ledger, type Tranche } from './tranches'
-export { BPS, YEAR, order, markTranches, mintShares, redeemShares } from './tranches'
-export type { Ledger, Tranche } from './tranches'
+export {
+  BPS, YEAR, order, markTranches, mintShares, redeemShares,
+  DEFAULT_MIN_MARK_INTERVAL, defaultCurve, dynamicPrimeRateBps, markTranchesContinuous,
+} from './tranches'
+export type { Ledger, Tranche, RateCurve } from './tranches'
 export const SCALE_F = 1_000_000_000n
 export const pilot = { feeBps: 1000n, primeRateBps: 365n,
   minAlphaWeightBps: 5000n } as const

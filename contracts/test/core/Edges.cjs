@@ -88,11 +88,11 @@ describe('Prime income priority', function () {
     await c.token.mint(c.vault.target, 100n * U);
     await at(Number(await c.vault.lastFinalizedAt()) + YEAR);
     await c.vault.beginClose(); await c.vault.advanceClose(); await c.vault.advanceClose();
-    assert.equal(await c.vault.unpaidFees(), 10n * U);
+    assert.equal(await c.vault.unpaidFees(), 0n);
     assert.equal(await c.vault.trancheAssets(0), 60000n * U);
-    assert.equal(await c.vault.trancheAssets(1), 40090n * U);
+    assert.equal(await c.vault.trancheAssets(1), 40100n * U);
     await close(c); // a new period with no gain must not promise/pay the shortfall
     assert.equal(await c.vault.trancheAssets(0), 60000n * U);
-    assert.equal(await c.vault.trancheAssets(1), 40090n * U);
+    assert.equal(await c.vault.trancheAssets(1), 40100n * U);
   });
 });

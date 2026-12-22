@@ -12,436 +12,436 @@
   "deployer": "0x97f26CC2d1eed3228083F58bF0B2A9247F8A63C1",
   "assetDecimals": 18,
   "abiVersion": "2-draft-two-tranche-strategies",
-  "sourceCommit": "995ace988be5d999109754a3d9966b7004816021",
+  "sourceCommit": "47e08c5cf5d23fc2908a424b108d9563067daae6",
   "compiler": "0.8.34",
   "viaIR": true,
-  "vault": "0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1",
-  "strategyBook": "0xa83ce9Cf14Efe0f582e73930Fea8F6dFA872a37A",
-  "asset": "0x5aDe1aba053EB3cA08Db85a3B9AC13136D6ee118",
+  "vault": "0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE",
+  "strategyBook": "0x0Da7774a85F006C7f84d30c5A9b4201613757eeb",
+  "asset": "0x1353f5E541D91D08b2c644E5ee8B60BebAF93AF5",
   "shares": [
-    "0x1F8B7AAC01B5F43C2971844E27a72563648D3409",
-    "0xFAdbc229b32B3d730176DC0bcC284975d960Cc56"
+    "0x5685A45D49c5c870ABe89D0C5CdFAFc251e7e9bf",
+    "0xa91721d79F9F455991F737EC9657F3258f78a7FC"
   ],
   "escrows": {
-    "deposit": "0x1B449Df4da2d8aef8d99687521C03103df85d71b",
-    "queuedShares": "0x10312Ead902ae67863801E310a1a282e4Cd294Ac",
-    "claims": "0x8F00Cb8a3B60C718C5C95E9f8dd44FaeecEf463A"
+    "deposit": "0x6Ab028136d8eC47E5BAEd21AD9fe1f975f9d7C0f",
+    "queuedShares": "0x6164A65137B95991cA034D0f779ca8ba2527D709",
+    "claims": "0x804Df12D575AaeD219131f9fAf2702935C2cb8EF"
   },
   "adapters": {
-    "aave": "0xFb141108a010F96b2621C81025DBE5D2a231B3b6",
-    "venus": "0x928d775199C9ac7772c08eb5E541895A5Dc84258",
-    "pancakeRecovery": "0x3A18033Ee4A22875Aa55E86fB75A7BD6fCe18169"
+    "aave": "0xEc89C97656d92FEB6A08F8CEf0DD3DAA8a12c906",
+    "venus": "0xb7D8784904b851F1b036d5e253b39627160e7A7e",
+    "pancakeRecovery": "0x65F9E546362B03F10e7D98a9bd06d7bBea4c6f6D"
   },
   "batchers": {
-    "Alpha": "0x0a1a9207A9Eb0A6f19142909B1771e6666985738",
-    "Prime": "0x62293c8b75632d3ED2A8a099AFa81670D05c2B9b"
+    "Alpha": "0x20f462248C7e484E3daebDc1F338Fe66960cdC26",
+    "Prime": "0xCEaE7F541b83A948b616d6459ee75d401deD034D"
   },
   "mocks": {
-    "aaveMarket": "0x2607b7E52f4DF2128c499206a85C0D55627c6552",
-    "aToken": "0x8c018595D823c7E64d43C63A7Bf7a402e60d0E49",
-    "venusMarket": "0x4B0A038ECA909E28bE7FB84a089255bF3cc999B9",
-    "pancakeRouter": "0x26da37586b169b8C5A7De4Ff1c351D1e5A64e411",
-    "conversionInput": "0x7A10f69EC4F6b703d54D9E58A1e4ea183eCA5F87"
+    "aaveMarket": "0x2F27B2ccdE37d9fE8308982c0aa44Af0876749C6",
+    "aToken": "0x2EA897d452CEfF6d193d22037797e579880c8327",
+    "venusMarket": "0x3193ADe3166EE423bfEcDbA0019637414d85d9E4",
+    "pancakeRouter": "0xa5FE7cc49238C84113b044Cb3a924D7C6346F060",
+    "conversionInput": "0xe16983Ff12fecB0dA9325bd1C7E07Df606163612"
   },
   "verification": {
-    "blockNumber": 149990542,
-    "blockHash": "0x286cca587a74d3b05319a2739298860b0b3b2047a0bf33b77f648ab5c118bd97",
+    "blockNumber": 149997450,
+    "blockHash": "0x05b0382b76cb640f4f72f5e0b2093b53f5a59dcc776613c8d363ec151a3dd322",
     "code": [
       {
-        "address": "0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1",
-        "codeHash": "0x539cf4dfc94433e0f22d40c9af244bdf25bdcde588a5f499c356225585867ec0"
+        "address": "0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE",
+        "codeHash": "0xf88655b5d376a461be3c6b2709efb0654f0626b56824edf4a47d1bcfd5ea9fe9"
       },
       {
-        "address": "0xa83ce9Cf14Efe0f582e73930Fea8F6dFA872a37A",
-        "codeHash": "0x556a366eb0d55702c84ce8fc956a750dc14984b253d236e28628d21c060d02d0"
+        "address": "0x0Da7774a85F006C7f84d30c5A9b4201613757eeb",
+        "codeHash": "0x3c1d3e4ca36a20fe8cd23ca477c1bb22b50abf150328a71f4ae456d3125a06d4"
       },
       {
-        "address": "0x5aDe1aba053EB3cA08Db85a3B9AC13136D6ee118",
-        "codeHash": "0xd2202db602a654afcb625d1bbc02aa21c45bb8d49679f966762199d26b7563ed"
+        "address": "0x1353f5E541D91D08b2c644E5ee8B60BebAF93AF5",
+        "codeHash": "0xfc4f3861628fd56cd35a8fffb292963d9b3a4efd480d03ab3131f57bdfb1bd1c"
       },
       {
-        "address": "0x1F8B7AAC01B5F43C2971844E27a72563648D3409",
-        "codeHash": "0x92f5031ffe8971d05e54812b0b034b136512301b0f29e76a6b0aa8979a82f5c4"
+        "address": "0x5685A45D49c5c870ABe89D0C5CdFAFc251e7e9bf",
+        "codeHash": "0x47ea9c07e8c014582e3b3becec7809e97342936c382e3a4dac46d41f9daa2176"
       },
       {
-        "address": "0xFAdbc229b32B3d730176DC0bcC284975d960Cc56",
-        "codeHash": "0x92f5031ffe8971d05e54812b0b034b136512301b0f29e76a6b0aa8979a82f5c4"
+        "address": "0xa91721d79F9F455991F737EC9657F3258f78a7FC",
+        "codeHash": "0x47ea9c07e8c014582e3b3becec7809e97342936c382e3a4dac46d41f9daa2176"
       },
       {
-        "address": "0x1B449Df4da2d8aef8d99687521C03103df85d71b",
-        "codeHash": "0xf525f9260c118e426393e8795bc518bb98534864fe9cffb14ebc2c28b0a06b5b"
+        "address": "0x6Ab028136d8eC47E5BAEd21AD9fe1f975f9d7C0f",
+        "codeHash": "0x913132a7d07e0d5a36942dc96c6250095ec11e1f36fbe1781d62e817df8fa34a"
       },
       {
-        "address": "0x10312Ead902ae67863801E310a1a282e4Cd294Ac",
-        "codeHash": "0x5fece8d24f00d704ba654f905525d069c581112c568228fe0abbc241762638a0"
+        "address": "0x6164A65137B95991cA034D0f779ca8ba2527D709",
+        "codeHash": "0x645d3e1085c6298eb3d056b96c11aaa737d89c4ff8e2fce82f7d6c596837100f"
       },
       {
-        "address": "0x8F00Cb8a3B60C718C5C95E9f8dd44FaeecEf463A",
-        "codeHash": "0x19ce068877fb0a2b4d31494281c9d0c980dd957b0f8a2ab6c0d44509efd7147d"
+        "address": "0x804Df12D575AaeD219131f9fAf2702935C2cb8EF",
+        "codeHash": "0xf3846b52fd812e88e15cb107c93f3d849e76f365d11151b5fd2e7475c8a09c2f"
       },
       {
-        "address": "0xFb141108a010F96b2621C81025DBE5D2a231B3b6",
-        "codeHash": "0x28d5e75cc658d2c8198d56729214ed5429251993bfa025c51034207fb745786f"
+        "address": "0xEc89C97656d92FEB6A08F8CEf0DD3DAA8a12c906",
+        "codeHash": "0x95fea42af9797cbe0cd227bf537b9d1f73904bf9168f1c577e27631823408d60"
       },
       {
-        "address": "0x928d775199C9ac7772c08eb5E541895A5Dc84258",
-        "codeHash": "0xe406aa13ae15a9078b33e971443685ed1112e53bd0e6e13fafe4a65b5d695f8d"
+        "address": "0xb7D8784904b851F1b036d5e253b39627160e7A7e",
+        "codeHash": "0x59ef60781e1392196b9fd7a006f01543fe6d355dbf45ec5df5eba4662b4ddd67"
       },
       {
-        "address": "0x3A18033Ee4A22875Aa55E86fB75A7BD6fCe18169",
-        "codeHash": "0x8820a6c3277e99ad0cc0f738c5569a5912ca43daf44282aafa63e9c7dedf3f3f"
+        "address": "0x65F9E546362B03F10e7D98a9bd06d7bBea4c6f6D",
+        "codeHash": "0x2c03137ce05d7256a60ad58e630277df9875ada88d700774973377c7359e3817"
       }
     ],
     "payoutsObservedBeforeClaims": [
-      "12736199194444444444444",
-      "8000000805555555555555"
+      "12736199123744292237443",
+      "8000000973617453069507"
     ],
-    "finalMockUnderlyingBalance": "20736199999999999999999",
-    "baseline": "82944800000000000000001",
-    "unpaidFees": "409000000000000000000",
+    "finalMockUnderlyingBalance": "20736200097361745306950",
+    "baseline": "82944800389446981227804",
+    "unpaidFees": "408999513191273465246",
     "epoch": "3",
     "fillFraction": "1000000000"
   },
   "receipts": {
     "deploy/mockUSDC": {
-      "hash": "0xbb17eed85e35f6dd30443555a7a0dd829bd1770cf0c39389662c66fd923956b1",
-      "blockNumber": 149989794,
-      "blockHash": "0xa19ed602e54e7592add5c1a1d7b534ad3a34c09f5aa7189457580daf6bf25b0f",
-      "gasUsed": "844855",
-      "feeWei": "84485500000000",
-      "timestamp": 1797955865,
-      "contractAddress": "0x5aDe1aba053EB3cA08Db85a3B9AC13136D6ee118"
+      "hash": "0xa57014e7d0ca01d980dd5a670c59ef0f2cbf1b23f2262b1bf5d89502c4ae5b00",
+      "blockNumber": 149996572,
+      "blockHash": "0x251a308b1f629925717f2422d83ea5064de577c776bdd38629d08319273a9505",
+      "gasUsed": "838367",
+      "feeWei": "83836700000000",
+      "timestamp": 1797958921,
+      "contractAddress": "0x1353f5E541D91D08b2c644E5ee8B60BebAF93AF5"
     },
     "deploy/alphaBatcher": {
-      "hash": "0x95967dde3840c11d89b37a7933348da1b16dca4fdddef97d9a952b192288765a",
-      "blockNumber": 149989813,
-      "blockHash": "0x6bbd4ce2bc1ba229070fce1daa9ac57dccb2dcd4aeef985025a4176d80d59fa3",
-      "gasUsed": "585450",
-      "feeWei": "58545000000000",
-      "timestamp": 1797955873,
-      "contractAddress": "0x0a1a9207A9Eb0A6f19142909B1771e6666985738"
+      "hash": "0x1f913c41cf87f8018c744408e38e2828e295564c4e42c46281b5ab0a7ae76158",
+      "blockNumber": 149996592,
+      "blockHash": "0xd5d8d631aa80d3eb9fb319b0a1252c4deb7c1220400b6e890277761303377325",
+      "gasUsed": "589602",
+      "feeWei": "58960200000000",
+      "timestamp": 1797958930,
+      "contractAddress": "0x20f462248C7e484E3daebDc1F338Fe66960cdC26"
     },
     "deploy/primeBatcher": {
-      "hash": "0x501f5b4b6fc43a0b21c1354733e75cf71bcd0c9ef9673123a338809d41c310c5",
-      "blockNumber": 149989828,
-      "blockHash": "0xb82ed5fca90977f55213fe57ecc0fd5aac263760b1d0cc0f524e54909969f064",
-      "gasUsed": "585462",
-      "feeWei": "58546200000000",
-      "timestamp": 1797955880,
-      "contractAddress": "0x62293c8b75632d3ED2A8a099AFa81670D05c2B9b"
+      "hash": "0x2ff096ae4dad12ba088a836bdad7bba2d813c0ccb0ec71c11787191a1babcbfa",
+      "blockNumber": 149996605,
+      "blockHash": "0x2a6221eabf325b5fc87af56c9321be00d9dffb6b90507f6ffc14f77ee61734d6",
+      "gasUsed": "589614",
+      "feeWei": "58961400000000",
+      "timestamp": 1797958936,
+      "contractAddress": "0xCEaE7F541b83A948b616d6459ee75d401deD034D"
     },
     "deploy/vault": {
-      "hash": "0xeab8360c84f38eb5aab69090b48c002069baa6ad3367160519a01fde34f07573",
-      "blockNumber": 149989846,
-      "blockHash": "0xf1c53c929bcdbc90f5ea8b530552ac7508ee8a365af16b7503f706ca1afddf5b",
-      "gasUsed": "10877696",
-      "feeWei": "1087769600000000",
-      "timestamp": 1797955888,
-      "contractAddress": "0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1"
+      "hash": "0xd2108432d70b81879ec792194c10344761de9597797f4dce9a1acb2c69e1e792",
+      "blockNumber": 149996621,
+      "blockHash": "0xcf4c7bfb80557a8b5bf82aae8f629f5d0468f5538eabb9cfba7cb2be15a6f5de",
+      "gasUsed": "10899266",
+      "feeWei": "1089926600000000",
+      "timestamp": 1797958943,
+      "contractAddress": "0xf9bDC9c9201d1af2f8D2E33241d09Ae14cA624eE"
     },
     "deploy/mockAToken": {
-      "hash": "0xeb6c3dabaaa574f578cb65ce942ac3514a6db208a95b09032266be7f0cee93fd",
-      "blockNumber": 149989862,
-      "blockHash": "0x582a41ec4b4a950f49a7f882f0deb12bddc7e06d024f3e50c615ca3d5de20b8c",
-      "gasUsed": "844855",
-      "feeWei": "84485500000000",
-      "timestamp": 1797955895,
-      "contractAddress": "0x8c018595D823c7E64d43C63A7Bf7a402e60d0E49"
+      "hash": "0x90c251c46a5afa740f72f825a770e3097474e4cb2156d485a78519524a1badb6",
+      "blockNumber": 149996637,
+      "blockHash": "0x57158d1f5dd719178300845d8b4af35ccdf335dcadcc3db2b6d9ee787f7e3708",
+      "gasUsed": "838367",
+      "feeWei": "83836700000000",
+      "timestamp": 1797958950,
+      "contractAddress": "0x2EA897d452CEfF6d193d22037797e579880c8327"
     },
     "deploy/mockAaveMarket": {
-      "hash": "0x6a771ffde749d5b784d62ab521d20cf33910b42ac1d5e3f0e1ef67a1d191f0c1",
-      "blockNumber": 149989880,
-      "blockHash": "0x7cf253bb390b8b2560f3b8906ba4222509f14e2fd80b2bec2b5a1badedd231c7",
-      "gasUsed": "775832",
-      "feeWei": "77583200000000",
-      "timestamp": 1797955904,
-      "contractAddress": "0x2607b7E52f4DF2128c499206a85C0D55627c6552"
+      "hash": "0xbd46815b264f6dad6fbd2185cab0899eadf4d0576dab5e6637b40d9c44df51b7",
+      "blockNumber": 149996651,
+      "blockHash": "0x9017b9e2eb1f86253a770a807ff28a0324d69a17edc3220c32c1066f64436ab5",
+      "gasUsed": "763707",
+      "feeWei": "76370700000000",
+      "timestamp": 1797958956,
+      "contractAddress": "0x2F27B2ccdE37d9fE8308982c0aa44Af0876749C6"
     },
     "deploy/mockVenusMarket": {
-      "hash": "0xd872375d7d17b587289b5827a6c2c674835e7825c955e1e250cd278d0fc42e49",
-      "blockNumber": 149989896,
-      "blockHash": "0x82dd167e3cb4e673293ba7a334eb6823091478dceb9ea63c5d67fbbdaebd30f8",
-      "gasUsed": "1208846",
-      "feeWei": "120884600000000",
-      "timestamp": 1797955911,
-      "contractAddress": "0x4B0A038ECA909E28bE7FB84a089255bF3cc999B9"
+      "hash": "0x7a930a3c87b4725c1ae65746e77e1b886b1370e19c3cffa31f289d7eac8a01f8",
+      "blockNumber": 149996667,
+      "blockHash": "0xcb2f72458436928f43cb8611e4e066abab0563897faf46e7803c5964b51d4bca",
+      "gasUsed": "1208210",
+      "feeWei": "120821000000000",
+      "timestamp": 1797958964,
+      "contractAddress": "0x3193ADe3166EE423bfEcDbA0019637414d85d9E4"
     },
     "deploy/aaveAdapter": {
-      "hash": "0x5c6a0182cd9040d27a845d9896add2e1eb49907fb17261cea7d09c7bae3436d9",
-      "blockNumber": 149989911,
-      "blockHash": "0x35abe45bb0a9788a8f9d0dc8cf50ccc6b13639e32ecc6c2b8efeb45839e0d874",
-      "gasUsed": "956510",
-      "feeWei": "95651000000000",
-      "timestamp": 1797955918,
-      "contractAddress": "0xFb141108a010F96b2621C81025DBE5D2a231B3b6"
+      "hash": "0x0455261acf549f65b3df14e9f04acab8504be2a65873d8f0da29fe1ef2f5ae73",
+      "blockNumber": 149996682,
+      "blockHash": "0xdb2dadf572dae76128a8809d5fbbdc14bb77afebd9d54b3e78133ad98145bb76",
+      "gasUsed": "954416",
+      "feeWei": "95441600000000",
+      "timestamp": 1797958970,
+      "contractAddress": "0xEc89C97656d92FEB6A08F8CEf0DD3DAA8a12c906"
     },
     "deploy/venusAdapter": {
-      "hash": "0xb9110b1ad5573e6984265ec87d4069bc55af57f4082b9244826640122afe8729",
-      "blockNumber": 149989939,
-      "blockHash": "0x86420d904a26a254b4e5187e1b75e895b9a4df76f676b36f9d02e20a1d68f74b",
+      "hash": "0xfff7a3a9f69f7957668525c7cbce0a4bcb0f3c8aee56312c080c4c7913d338d2",
+      "blockNumber": 149996696,
+      "blockHash": "0x6c19b280a61e75450f31fb2aa525147d422d19195608bd142ea68fe327978287",
       "gasUsed": "1160892",
       "feeWei": "116089200000000",
-      "timestamp": 1797955930,
-      "contractAddress": "0x928d775199C9ac7772c08eb5E541895A5Dc84258"
+      "timestamp": 1797958977,
+      "contractAddress": "0xb7D8784904b851F1b036d5e253b39627160e7A7e"
     },
     "deploy/mockConversionInput": {
-      "hash": "0x0b75693824d074fe9ed65b6cb331740b390e51c9de3c753e74f0bb039d0967da",
-      "blockNumber": 149989958,
-      "blockHash": "0xa8da72a0ed7220b84f8c5788e4aa0c956e2762dbca9891aaab3023817728e130",
-      "gasUsed": "844855",
-      "feeWei": "84485500000000",
-      "timestamp": 1797955939,
-      "contractAddress": "0x7A10f69EC4F6b703d54D9E58A1e4ea183eCA5F87"
+      "hash": "0x190106d9ef1eb698ae50df936482a2f2e800639c7bf99d54dee92e2d9577a790",
+      "blockNumber": 149996713,
+      "blockHash": "0x593d6bc0387b5e8bad0cf910f6ca68dc548b2779af630e7a3695ca2ce3e40042",
+      "gasUsed": "838367",
+      "feeWei": "83836700000000",
+      "timestamp": 1797958984,
+      "contractAddress": "0xe16983Ff12fecB0dA9325bd1C7E07Df606163612"
     },
     "deploy/mockPancakeRouter": {
-      "hash": "0x74c7b71b72300049c896ea7036cabf9f24d9b45a81b8ce509c9e0a6b3b089daf",
-      "blockNumber": 149989972,
-      "blockHash": "0x7260fb7bdf83b36f61aeecfc864e54545e470555f9dce563fc35cc49eea0bc4c",
-      "gasUsed": "371970",
-      "feeWei": "37197000000000",
-      "timestamp": 1797955945,
-      "contractAddress": "0x26da37586b169b8C5A7De4Ff1c351D1e5A64e411"
+      "hash": "0x6d08e9400c5dc02f3e39e3d121a550509a6951b7ff2a42b7de99e223640e9595",
+      "blockNumber": 149996736,
+      "blockHash": "0xbcfeffc282c165630031610af62ecc7ac91ab091e3dc490f332c1c944bd5d121",
+      "gasUsed": "372620",
+      "feeWei": "37262000000000",
+      "timestamp": 1797958995,
+      "contractAddress": "0xa5FE7cc49238C84113b044Cb3a924D7C6346F060"
     },
     "deploy/pancakeAdapter": {
-      "hash": "0x8e1f4d42a0b152d58a886803ff7ff53490758f062ea3521c6d46d4b9e84f679e",
-      "blockNumber": 149989990,
-      "blockHash": "0x36bd975779809f2ba4e6912013a646641625284dcf14583410d2abfb18bf11ef",
-      "gasUsed": "653152",
-      "feeWei": "65315200000000",
-      "timestamp": 1797955953,
-      "contractAddress": "0x3A18033Ee4A22875Aa55E86fB75A7BD6fCe18169"
+      "hash": "0x01d4a753e73d69b88ba94e3b9b279c5aad3193d90305838cb53d058a656b5da2",
+      "blockNumber": 149996752,
+      "blockHash": "0xf260d5c8a4fa9aa62a1efd6525455f93755237b8c41c7618003b143930cb8d5a",
+      "gasUsed": "647373",
+      "feeWei": "64737300000000",
+      "timestamp": 1797959002,
+      "contractAddress": "0x65F9E546362B03F10e7D98a9bd06d7bBea4c6f6D"
     },
     "bootstrap": {
-      "hash": "0x2ff5e6a12fe8f19a949aad12c6a3a82f71c6d311c31995fe40ba7a41a54832a1",
-      "blockNumber": 149990006,
-      "blockHash": "0x067b87fe21a71e994631eba8a62811073e57182b5f6fd87bc9a0b63ad6d6c310",
-      "gasUsed": "270648",
-      "feeWei": "27064800000000",
-      "timestamp": 1797955960
+      "hash": "0x76dc48d3b0065195d67c59a9236a71137da4e196e222e2265430521e9ee33f34",
+      "blockNumber": 149996768,
+      "blockHash": "0xfcaa9d4bcad3e2c493a87529ff23fccc47d6a6284ac0dd6813fbd9779ec97780",
+      "gasUsed": "270964",
+      "feeWei": "27096400000000",
+      "timestamp": 1797959009
     },
     "bind-alpha": {
-      "hash": "0xda3a473f17d35ddbace9168a90d8144f1d0392ba93e22c0c6bf334c85fffa335",
-      "blockNumber": 149990022,
-      "blockHash": "0xcc3ecbe158f68bb7bf54d35845077d4b8127d7a7908b8cb36bee2307dba036d2",
+      "hash": "0x1b0a0b7bf8d69e2769dbf012ca005af3f72e468f18ce4f20a5615c60b93751ea",
+      "blockNumber": 149996782,
+      "blockHash": "0x7ada2b0558d2da1dfd28e3b98f7af047198eb6fedbff08df1281275c6ff0217f",
       "gasUsed": "43953",
       "feeWei": "4395300000000",
-      "timestamp": 1797955967
+      "timestamp": 1797959015
     },
     "bind-prime": {
-      "hash": "0x464b9ba333dc56c946596f5b5d69aa4626f785236ee1cf8d814fdc917447bcca",
-      "blockNumber": 149990038,
-      "blockHash": "0xbb148aaf488e100d8a4806524fc3659de86935b521367fb90fef02cbabcc3ea6",
+      "hash": "0x8d8a8340b5129638b237d3b6a9c93d9d08856e5ea9221e69593564554ea7c68f",
+      "blockNumber": 149996796,
+      "blockHash": "0x09ec5eff2d920c1ff3b0e968107c117338197e17735f5785537baa75703aed60",
       "gasUsed": "43953",
       "feeWei": "4395300000000",
-      "timestamp": 1797955975
+      "timestamp": 1797959022
     },
     "mint-underlying": {
-      "hash": "0x5576cdd18cb39a6f5b38d2313389c2ee046ec458a963314461b2f4a1efbab04e",
-      "blockNumber": 149990052,
-      "blockHash": "0x5bf1351c18d9f8fae908c3c7cbf0b312d8a7d69f5ea4aa99a72f3cb442676f96",
-      "gasUsed": "68277",
-      "feeWei": "6827700000000",
-      "timestamp": 1797955981
+      "hash": "0x9886af358e3dfce087b31f8ef136933bf3672fc3d10aaf9bb4747411dd6d7897",
+      "blockNumber": 149996810,
+      "blockHash": "0xc58707f2f802e81bc3bdf88dcf2c1bf18cd3b73dd07493f9e61b7bdc0a6ac865",
+      "gasUsed": "68306",
+      "feeWei": "6830600000000",
+      "timestamp": 1797959028
     },
     "approve-alpha": {
-      "hash": "0x45b399e0434e884d8f8154e8045b7dc638639d89d2330ab1b754662b336efa8b",
-      "blockNumber": 149990069,
-      "blockHash": "0x045268830d4f98528f853f0ed3a146a1d86a746c48eb567cbd394f59e39b8df9",
+      "hash": "0x7a9c2925a7c5f15eeafa3834768910d52d26226f56583bc434cee687b18deb6e",
+      "blockNumber": 149996823,
+      "blockHash": "0x0ef1d463320c449627e2034ee629fa1db60a687c4fc923bf877c674deef7456f",
       "gasUsed": "45981",
       "feeWei": "4598100000000",
-      "timestamp": 1797955989
+      "timestamp": 1797959034
     },
     "deposit-alpha": {
-      "hash": "0x9d096a92e50e2085546c1802742bca41498531e8d58a2abef27c3ad59119b3f2",
-      "blockNumber": 149990084,
-      "blockHash": "0xffd0692bb05a84cb3068c03bd75ad4b989f762d6ae30a08caac6194e0157390f",
-      "gasUsed": "282645",
-      "feeWei": "28264500000000",
-      "timestamp": 1797955996
+      "hash": "0x5fac9fa3ca8bc2d5f4708f0414a404e748def45fdbe8a630896cbcc6652cc9b2",
+      "blockNumber": 149996837,
+      "blockHash": "0xe212fe3c5646de36d59b6a73c1f4765ef4e06fed9c7fa76be45edf4d340e4374",
+      "gasUsed": "282841",
+      "feeWei": "28284100000000",
+      "timestamp": 1797959040
     },
     "approve-prime": {
-      "hash": "0x9ba59cab893307bf1d42ff053ae65f3c5dfe611b5a1e52221eb31987e4ea7d4b",
-      "blockNumber": 149990101,
-      "blockHash": "0x661ba4fdff14c0306ffa937a197360081298f3566b23629aba0af821da7a1fb4",
+      "hash": "0xe96434970f6aa030075603b76d6a65278a411831e45b130b34dd7ab3109b22ab",
+      "blockNumber": 149996852,
+      "blockHash": "0x9958200d88c33eab6b97bc0206215b57eec891d3853193df439e4a2569041e6c",
       "gasUsed": "45969",
       "feeWei": "4596900000000",
-      "timestamp": 1797956003
+      "timestamp": 1797959047
     },
     "deposit-prime": {
-      "hash": "0xa53011c7e375344b82a397a339f89fe0466c6b52c4d3e8c4488087a639c7804d",
-      "blockNumber": 149990116,
-      "blockHash": "0xfd59cf2075bebb37613aedc80dcba5bd1c0b3da62b9a59d734eb379b2bfe5ce6",
-      "gasUsed": "226521",
-      "feeWei": "22652100000000",
-      "timestamp": 1797956010
+      "hash": "0x0e2100a77490fc63061af2ef33a921ca45cf06ced77925ff91a46f03e3046437",
+      "blockNumber": 149996867,
+      "blockHash": "0xa964a2d6f70bda1e8645abc4fd3e5a43c77d570ea0392e07acb665121a8df807",
+      "gasUsed": "226717",
+      "feeWei": "22671700000000",
+      "timestamp": 1797959054
     },
     "seed-close/seal": {
-      "hash": "0x636b767365c753d10c81ef6ccfd4bef7435d09612c2f24d5785e9acadb980c7b",
-      "blockNumber": 149990136,
-      "blockHash": "0x7ed1309320d30f6b66f041d7f6e778e4cc6be2fc431a83915ecec0b8f0057f33",
-      "gasUsed": "227705",
-      "feeWei": "22770500000000",
-      "timestamp": 1797956019
+      "hash": "0x7ea23e39d58eb96bbecc31e704a2883f9f8950842fc9ac8b4bfe38503e666204",
+      "blockNumber": 149996884,
+      "blockHash": "0x1d4b711bd8e4074f15bbea2bbcb2678e16a70e33b60a7942da3640457e669b85",
+      "gasUsed": "227947",
+      "feeWei": "22794700000000",
+      "timestamp": 1797959061
     },
     "seed-close/advance-0": {
-      "hash": "0x5f48b047289e7f355cfbfdfba996afb92a7e8b39f9addaa87d686c3466d7fd8e",
-      "blockNumber": 149990154,
-      "blockHash": "0xe80317dbc359dcf6b2bd58c2bf0e912ea07bbb7ae9b50e20a18972f4806e9da8",
-      "gasUsed": "100298",
-      "feeWei": "10029800000000",
-      "timestamp": 1797956027
+      "hash": "0x458daf62f5613d22f4356ab478233fbc24b29a3061ab4c13781a5ed6c0aecf21",
+      "blockNumber": 149996898,
+      "blockHash": "0x80bbbebb23810f8b0a1f11a492222e441b86a21241d896eae177177246bf4129",
+      "gasUsed": "100411",
+      "feeWei": "10041100000000",
+      "timestamp": 1797959068
     },
     "seed-close/advance-1": {
-      "hash": "0x582705d5ce393778f4f46326e6829501e45e788c507d545c0b6899c81360ef3d",
-      "blockNumber": 149990169,
-      "blockHash": "0x4cde14a691344641832d8a078f9433f045d750e369cf7e3bddc3bf5ebda6e892",
-      "gasUsed": "83105",
-      "feeWei": "8310500000000",
-      "timestamp": 1797956034
+      "hash": "0x2f67d085adfb8a3b902ac529c623605ecfc2d9db5c786a3d12ed37bb69f20e7c",
+      "blockNumber": 149996912,
+      "blockHash": "0x5de6da34af1f01152d4de0ed4bc317321d4dfa11b8f20a4f62554e50c1102642",
+      "gasUsed": "83218",
+      "feeWei": "8321800000000",
+      "timestamp": 1797959074
     },
     "seed-close/advance-2": {
-      "hash": "0x95383dbb8cb80e27e7514f2f7928fb31600a577ef689c0a860cb8d0723fc78dd",
-      "blockNumber": 149990195,
-      "blockHash": "0x49b983222072906218563b161514a596a49bfb7193c7adb4f35d65eb4793681d",
-      "gasUsed": "443870",
-      "feeWei": "44387000000000",
-      "timestamp": 1797956046
+      "hash": "0xc23317391628900f3a3e1caf93a40657b56433c39c89a9724e050eedaaf985fc",
+      "blockNumber": 149996927,
+      "blockHash": "0x9a66b2507e60a5358e31f8c55811a8087bde1516f177ed61422fffeb79123f3f",
+      "gasUsed": "449557",
+      "feeWei": "44955700000000",
+      "timestamp": 1797959081
     },
     "pull-alpha-shares": {
-      "hash": "0x3684cfeec0ecd11e366d9ac047f24462e8ddcef9ec20acd99e396a32cd46e2ef",
-      "blockNumber": 149990216,
-      "blockHash": "0xadb540b0372bfc0435420d8dfff11a130d6b4e6e1dcda3e76b4f417707c51f03",
-      "gasUsed": "79312",
-      "feeWei": "7931200000000",
-      "timestamp": 1797956055
+      "hash": "0x3568c9cb767329589cc300b0c50a922b9d0704456cfa009f0ac81333ff2cf8f2",
+      "blockNumber": 149996942,
+      "blockHash": "0xdf0a9bf1e270f50a4b470fa16ef8883b9150947d089e3fd2e5dad0eb0459492c",
+      "gasUsed": "79517",
+      "feeWei": "7951700000000",
+      "timestamp": 1797959088
     },
     "pull-prime-shares": {
-      "hash": "0x1f3ebe78365ec65f3d472268ee18938f514c20fcb849031b0929b84e2623fbc4",
-      "blockNumber": 149990237,
-      "blockHash": "0xe7b5d0f8b1f95f5c8775881dc2fe52e739f2958e0cd5961a471bfd1172a24d4d",
-      "gasUsed": "79312",
-      "feeWei": "7931200000000",
-      "timestamp": 1797956065
+      "hash": "0x5fe53486617c9e4aaf11c8f937975006ddb99ebe0cad60b5cb35272db3ce2f7a",
+      "blockNumber": 149996955,
+      "blockHash": "0x64059dccc8a30f5145d3d22635b795ebb2ecdbac900fd392693878540a90d222",
+      "gasUsed": "79517",
+      "feeWei": "7951700000000",
+      "timestamp": 1797959094
     },
     "supply-aave": {
-      "hash": "0x95b96d98802bffe9969c70b55c41ceefdeb9df1046fee9c54f023d423d856f44",
-      "blockNumber": 149990252,
-      "blockHash": "0x486261b4e43328f40d49cb1c0eff8314b91edcecf1dedb375917ef246e7c6c0a",
-      "gasUsed": "295040",
-      "feeWei": "29504000000000",
-      "timestamp": 1797956071
+      "hash": "0xec2f6795abccba1ef7d1a6d6e37af5d148d347d5c6d1e3d32cb73bf4d4232f6f",
+      "blockNumber": 149996969,
+      "blockHash": "0x2d0c6a869ca85c7c13cbeb55061ef1c5703ff26a790e2e2bd61f4e638be59da5",
+      "gasUsed": "295425",
+      "feeWei": "29542500000000",
+      "timestamp": 1797959100
     },
     "supply-venus": {
-      "hash": "0xc700efbe9ea01ee89da4bca7c9c0dd1d44c5c49717b7ff24e35f969244c04e47",
-      "blockNumber": 149990268,
-      "blockHash": "0x4dbe2d2c38ef6eb6176b86b48271551d91d48d6394796aba8a770f054c887042",
-      "gasUsed": "299219",
-      "feeWei": "29921900000000",
-      "timestamp": 1797956079
+      "hash": "0xb40b21444eba0aba3dd8b79af6997d5fb3febb27059963f2cc9dc60c8ff2f4cb",
+      "blockNumber": 149996983,
+      "blockHash": "0x91ff584dc9a7ef24aeb47b41e5bce9edb4fde76f8b9388aa7092dc7484859f3c",
+      "gasUsed": "299580",
+      "feeWei": "29958000000000",
+      "timestamp": 1797959106
     },
     "inject-mock-aave-yield": {
-      "hash": "0xe64c555a164abbbdfdd70c69b10ec3be6edd20bc5a6147ec51ed5cb9262ab9db",
-      "blockNumber": 149990283,
-      "blockHash": "0x8ec7d9311b1e41d7af20d106d8c816ec0ed52ff9bbb23a8c065cb71e023f5c7b",
-      "gasUsed": "58056",
-      "feeWei": "5805600000000",
-      "timestamp": 1797956085
+      "hash": "0xc07162b5a6d5085993ae1cb815ff37ca9e78ebb8d7df37d91ea6e883efe7603a",
+      "blockNumber": 149996996,
+      "blockHash": "0x290212e3a2cd7c481f9160570e8c2aac766e83425a836a825e6bf4f58491490f",
+      "gasUsed": "58209",
+      "feeWei": "5820900000000",
+      "timestamp": 1797959112
     },
     "inject-mock-venus-yield": {
-      "hash": "0x48d375a6a2e0bffe7e72d932eda1f34b6aaea4873404ea98388565755c396b50",
-      "blockNumber": 149990297,
-      "blockHash": "0x9db9c06127b2726192e943f5740810f0f29b8d76709549fee7051d2fbbea2ed6",
-      "gasUsed": "49809",
-      "feeWei": "4980900000000",
-      "timestamp": 1797956092
+      "hash": "0xeb4251600403027585f56448bdc59b12ff526b61de9b9536eeb2f1b3a3b115ad",
+      "blockNumber": 149997009,
+      "blockHash": "0x70d3597e4d0f3ac9d73f00c49d27eb04024ed899a76d233575444f4079f87242",
+      "gasUsed": "49895",
+      "feeWei": "4989500000000",
+      "timestamp": 1797959118
     },
     "mint-mock-conversion-input": {
-      "hash": "0x21ab2806aa4d181918be47df2be00747099835fe4f76abe9246b54d432afe263",
-      "blockNumber": 149990311,
-      "blockHash": "0xd27707f7cccbbcd76da98cf42259b15a78c0f68eaacd0b7d2dec4e49af641cc3",
-      "gasUsed": "68265",
-      "feeWei": "6826500000000",
-      "timestamp": 1797956098
+      "hash": "0xb11517eb096452339bea3b002809c8a22973173f349a2e4a2fd816634151b49b",
+      "blockNumber": 149997033,
+      "blockHash": "0xa3d71aaeb0b64bdc67496093267833feb9dd605ce79e30ce338d3a8a14ee246b",
+      "gasUsed": "68294",
+      "feeWei": "6829400000000",
+      "timestamp": 1797959129
     },
     "set-mock-conversion-output": {
-      "hash": "0xfa2b9ef2eadc8a7834226249533f18d2194836a43fe9a9a1ccfb5f5328d6cd4d",
-      "blockNumber": 149990327,
-      "blockHash": "0xbd0ca0a753b70e0d4bf816178261833021778081d15729ea4535c3ca33d2ca64",
+      "hash": "0x81dcb7afd62d1ebb9415c48c31d079871aaa3267d83cd2639da0116cb0b67198",
+      "blockNumber": 149997048,
+      "blockHash": "0x3ad8a129198c7c0b99ff09d9bab32a730ad1837e52553665d30c8b02a1292786",
       "gasUsed": "43601",
       "feeWei": "4360100000000",
-      "timestamp": 1797956105
+      "timestamp": 1797959136
     },
     "mock-pancake-conversion": {
-      "hash": "0x01ecfb4362fdef49ea8bc457f48796ad579e5c46ccfae1e0d3983dda678684db",
-      "blockNumber": 149990340,
-      "blockHash": "0x9a9d78aa919cbfafe128e9be16aeb256c9ae93cc9b9820138e6fcfe76ac8a26d",
-      "gasUsed": "295871",
-      "feeWei": "29587100000000",
-      "timestamp": 1797956111
+      "hash": "0x7419ecff070cf8adf0abfeca485e6df468b0b544dc39c99e2589a08de2648833",
+      "blockNumber": 149997062,
+      "blockHash": "0xaf5346e9ce0655bad97bfe6178b84ffffd8bfd2662f049cd4d6ce93357e3705c",
+      "gasUsed": "296272",
+      "feeWei": "29627200000000",
+      "timestamp": 1797959142
     },
     "redeem-alpha": {
-      "hash": "0xfbcc5ef31e05303629fb81a560e70a96885322e6ce527e3b7fc8a0e9d8232308",
-      "blockNumber": 149990354,
-      "blockHash": "0xff846294de5c4da36139449e22ce3effe16452b44be15f0af8fda1abbfdb0f7f",
-      "gasUsed": "226974",
-      "feeWei": "22697400000000",
-      "timestamp": 1797956117
+      "hash": "0x69476159dcc0be3ef041d2e24ab321c006a3f9384904ac38a6927a4fda497269",
+      "blockNumber": 149997076,
+      "blockHash": "0x613b472085478b5671a1ff675954d01378e7029a5f02ada76e6fd84e51c35987",
+      "gasUsed": "227126",
+      "feeWei": "22712600000000",
+      "timestamp": 1797959148
     },
     "redeem-prime": {
-      "hash": "0xaed55066a6ae19c4a06350b84589ffda408a8f5acff645477299a0f6d98459cc",
-      "blockNumber": 149990369,
-      "blockHash": "0x7612a4c7d664549cd9c8e1105e6622b594e8f796a589f1229a3925723fe52b7c",
-      "gasUsed": "226962",
-      "feeWei": "22696200000000",
-      "timestamp": 1797956124
+      "hash": "0x37ade834d86042bc1b91c1fa8039094e1b3da05a4ba5f39190220cb29f5fd9c0",
+      "blockNumber": 149997090,
+      "blockHash": "0x482e8b7b57ae180f73b9dd00d7b55b3fa60f7f873ab32e504018419eb46e06fe",
+      "gasUsed": "227114",
+      "feeWei": "22711400000000",
+      "timestamp": 1797959155
     },
     "yield-exit-close/seal": {
-      "hash": "0xc01593a14dfc0b35694b82bbd5dfa045dafbc20db6055363cd8dca2f4353e617",
-      "blockNumber": 149990388,
-      "blockHash": "0x9bd1d2d3dc7de294ad42f9a0e36522f5dfbf9a3b52004fa3e78d14de174a643a",
-      "gasUsed": "371572",
-      "feeWei": "37157200000000",
-      "timestamp": 1797956133
+      "hash": "0xac789b2c21d337b23e8ae11fc753ace84ba9619a8f1cb6cd64b7b42cc183636f",
+      "blockNumber": 149997107,
+      "blockHash": "0xe275c703b94eee962bc8ac2dc6001cd57e500a818bb04c9f0dfbbb1e8dfcd534",
+      "gasUsed": "370324",
+      "feeWei": "37032400000000",
+      "timestamp": 1797959162
     },
     "yield-exit-close/advance-0": {
-      "hash": "0xa68c4b6a8ed10130e92e04b0e2b8d3827eec5102638e0791b4fb29edc1f928c6",
-      "blockNumber": 149990406,
-      "blockHash": "0xccf1fcb1e305e4b1a7b52ff60f4f106850a479560e85163c42175aa1cef78462",
-      "gasUsed": "187194",
-      "feeWei": "18719400000000",
-      "timestamp": 1797956141
+      "hash": "0x16057161a5c531a1ed56ac7cb462dba04989db3f852219c0a3448bf91836d608",
+      "blockNumber": 149997121,
+      "blockHash": "0xeba8c60c6d7be02e0ac44a93a1679291f7676b9a790abab1a4b6f7177b48d5db",
+      "gasUsed": "187732",
+      "feeWei": "18773200000000",
+      "timestamp": 1797959169
     },
     "yield-exit-close/advance-1": {
-      "hash": "0xbd23af3d80776752b9097302a0b21b21fd5a1b79f6defae5826c0553a4252e6a",
-      "blockNumber": 149990423,
-      "blockHash": "0xe44e80b6fe4aaa40a593511422120471e92820491f615efcc5ec84daefb99543",
-      "gasUsed": "116098",
-      "feeWei": "11609800000000",
-      "timestamp": 1797956148
+      "hash": "0x0aab6ba70a5cc675a82e5aefbf02005bf418c5f26b04cc75f9793882477d15de",
+      "blockNumber": 149997137,
+      "blockHash": "0x51cc32ff2369af339d23c41440326e4915d4fb4715a08d51c1da07e1cbba5c2a",
+      "gasUsed": "116259",
+      "feeWei": "11625900000000",
+      "timestamp": 1797959176
     },
     "yield-exit-close/advance-2": {
-      "hash": "0x382a1185edc33785d4a934c530930fc1cdff0c08ac9c6d14e9dee473b27d890c",
-      "blockNumber": 149990439,
-      "blockHash": "0x546acc38d20458b6f5b4defff88a8dc36baabd9cc24cb6cb6a798565286e03cf",
-      "gasUsed": "319218",
-      "feeWei": "31921800000000",
-      "timestamp": 1797956156
+      "hash": "0x2a8f0a576404e98da721f3fc598bebcef9affc40fabb07b057df2be9f1c5ac41",
+      "blockNumber": 149997152,
+      "blockHash": "0x726ef077385570c46e9ec14fb6a1aef05a9b62cbbfd8029d9336f73c8024af8a",
+      "gasUsed": "323736",
+      "feeWei": "32373600000000",
+      "timestamp": 1797959183
     },
     "claim-alpha-cash": {
-      "hash": "0xf1a3fcc66c9b040add10f476866fa6fb5373daaf9b3f3a983bf41d660965af9c",
-      "blockNumber": 149990459,
-      "blockHash": "0x3a57eaeeae70731ff8c55569b2de7ba26a5b5027fd53a573d726ca1dfad53e9d",
-      "gasUsed": "88216",
-      "feeWei": "8821600000000",
-      "timestamp": 1797956165
+      "hash": "0xe9a753dd7b1d846e5dad554a2ef11649008430cb9f254ecef3bdd58e2d733c8a",
+      "blockNumber": 149997171,
+      "blockHash": "0x448e33292a22535fd4867e4f6d6375e9d1193b7ef4a683095e2f2923fc19b5fd",
+      "gasUsed": "88410",
+      "feeWei": "8841000000000",
+      "timestamp": 1797959191
     },
     "claim-prime-cash": {
-      "hash": "0xeb5793de637024cdf1c4659bc4a990ffa6621e91668c34227de594819bbfda6d",
-      "blockNumber": 149990476,
-      "blockHash": "0xaf28622c1a38cc6d312a0786e3048fa4b3c689472a33ac17817bc1857f93091d",
-      "gasUsed": "66813",
-      "feeWei": "6681300000000",
-      "timestamp": 1797956172
+      "hash": "0x9847f982c6df3e9d708c99e7c061467a911d918d9fcc54e14b5383e01c512050",
+      "blockNumber": 149997186,
+      "blockHash": "0x366c1914f53fca75c158a8e2a2280f2b535646efe068cccb4a47f330436ab397",
+      "gasUsed": "66968",
+      "feeWei": "6696800000000",
+      "timestamp": 1797959198
     }
   }
 }
