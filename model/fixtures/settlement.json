@@ -1,0 +1,15 @@
+{
+  "provenance": "New Person A specification fixture; not a deployment receipt. Amounts are decimal-string base units.",
+  "cashLimited": {
+    "assets": ["15000", "45000", "40000"],
+    "redeems": ["3000", "9000", "8000"],
+    "idleCash": "12000",
+    "fillFraction": "600000000",
+    "payout": "12000"
+  },
+  "legacyAnnual": {
+    "provenance": "Inherited tranches.test.ts annual example: legacy 4% Prime / 6% Core, not pilot APRs.",
+    "primeRateBps": "400", "coreRateBps": "600",
+    "net": "103600", "newFee": "400"
+  }
+}
