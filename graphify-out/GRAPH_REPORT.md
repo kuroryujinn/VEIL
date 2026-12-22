@@ -1,17 +1,17 @@
 # Graph Report - VEIL  (2026-12-22)
 
 ## Corpus Check
-- 29 files · ~20,087 words
+- 31 files · ~24,555 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .lock 1)
 
 ## Summary
-- 301 nodes · 534 edges · 16 communities (14 shown, 2 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
+- 332 nodes · 567 edges · 16 communities (14 shown, 2 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `439bd5a6`
+- Built from commit: `990eb715`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,8 +29,8 @@
 - TrancheShare
 - Ephirum v1 — Confidential Three-Tranche Yield Vault on BNB Chain
 - EphirumVault
-- Project guidance
-- scripts
+- Person A — Core Vault, Math, Lending Adapters & PQ Reporting
+- 4. Zama Technical Constraints & Hardening Rules
 - contracts/README.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -46,16 +46,16 @@
 10. `Dashboard()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `3. Locked Handoff Interface (`IEphirumVault.sol`)` --references--> `requestDeposit()`  [INFERRED]
+  PERSONA.md → contracts/src/EphirumVault.sol
+- `3. Locked Handoff Dependency (`IEphirumVault.sol`)` --references--> `requestDeposit()`  [INFERRED]
+  PERSONB.md → contracts/src/EphirumVault.sol
 - `Site()` --calls--> `CreditApp()`  [EXTRACTED]
   frontend/src/main.tsx → frontend/src/App.tsx
 - `Hero()` --calls--> `useLandingMotion()`  [EXTRACTED]
   frontend/src/Landing.tsx → frontend/src/landingMotion.ts
 - `CreditApp()` --calls--> `Mark()`  [EXTRACTED]
   frontend/src/App.tsx → frontend/src/ui.tsx
-- `CreditApp()` --calls--> `Wordmark()`  [EXTRACTED]
-  frontend/src/App.tsx → frontend/src/ui.tsx
-- `submit()` --calls--> `register()`  [EXTRACTED]
-  frontend/src/App.tsx → frontend/src/credit.ts
 
 ## Import Cycles
 - None detected.
@@ -63,8 +63,8 @@
 ## Communities (16 total, 2 thin omitted)
 
 ### Community 0 - "package.json"
-Cohesion: 0.10
-Nodes (27): devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, globals@^17.15.1, tsx@^4.23.16, @types/node@^26.6.12, @types/react@^19.3.4 (+19 more)
+Cohesion: 0.08
+Nodes (34): devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, globals@^17.15.1, tsx@^4.23.16, @types/node@^26.6.12, @types/react@^19.3.4 (+26 more)
 
 ### Community 1 - "wallet.ts"
 Cohesion: 0.21
@@ -107,16 +107,16 @@ Cohesion: 0.17
 Nodes (11): 1. Executive summary, 2. Architecture and responsibilities, 3. Privacy boundary, 4. Network and asset pinning, 5. Accounting and close math, 6. Weekly epoch lifecycle, 7. Controls, 8. Proposed repository layout (+3 more)
 
 ### Community 12 - "EphirumVault"
-Cohesion: 0.13
-Nodes (17): EphirumVault, InvalidRequest, Unauthorized, DepositCanceled, DepositRequested, cancelDeposit(), requestDeposit(), asset (+9 more)
+Cohesion: 0.12
+Nodes (19): EphirumVault, InvalidRequest, Unauthorized, DepositCanceled, DepositRequested, cancelDeposit(), requestDeposit(), asset (+11 more)
 
-### Community 13 - "Project guidance"
-Cohesion: 0.40
-Nodes (4): Graphify, Mandatory skills, Multiple agents and worktree isolation, Project guidance
+### Community 13 - "Person A — Core Vault, Math, Lending Adapters & PQ Reporting"
+Cohesion: 0.11
+Nodes (15): Graphify, Mandatory skills, Multiple agents and worktree isolation, Project guidance, Two-person track ownership (mandatory), 1. Mission & Scope, 2. Strict File Ownership (Zero Overlap Rule), 4. Exact Accounting & Waterfall Rules (+7 more)
 
-### Community 14 - "scripts"
-Cohesion: 0.29
-Nodes (7): scripts, build, dev, lint, preview, test, typecheck
+### Community 14 - "4. Zama Technical Constraints & Hardening Rules"
+Cohesion: 0.12
+Nodes (16): 1. Mission & Scope, 2. Strict File Ownership (Zero Overlap Rule), 4. Zama Technical Constraints & Hardening Rules, 5. Sprint Checklist & Verification Gates, 6. Agent Execution Rules, Batcher safety, Decimal scaling, Dual-rate partial fills (`EphirumRedeemBatcher`) (+8 more)
 
 ## Knowledge Gaps
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -125,9 +125,9 @@ Nodes (7): scripts, build, dev, lint, preview, test, typecheck
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `Landing.tsx` to `package.json`, `wallet.ts`, `App.tsx`, `landingMotion.ts`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07777777777777778 - nodes in this community are weakly interconnected._
 - **Should `Landing.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.10953058321479374 - nodes in this community are weakly interconnected._
 - **Should `Ephirum v1 architecture and system design` be split into smaller, more focused modules?**
