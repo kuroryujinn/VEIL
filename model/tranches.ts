@@ -1,7 +1,7 @@
 /** All amounts are 18-decimal base units; rates are basis points. */
 export const BPS = 10_000n
 export const YEAR = 365n * 24n * 60n * 60n
-export const order = ['Alpha', 'Core', 'Prime'] as const
+export const order = ['Alpha', 'Prime'] as const
 export type Tranche = typeof order[number]
 export type Ledger = Record<Tranche, { assets: bigint; shares: bigint }>
 const min = (a: bigint, b: bigint) => a < b ? a : b
@@ -20,14 +20,14 @@ function validate(ledger: Ledger) {
 }
 export function markTranches(input: {
   ledger: Ledger; grossAssets: bigint; unpaidFees: bigint; lossCarryforward: bigint
-  elapsedSeconds: bigint; primeRateBps: bigint; coreRateBps: bigint; feeBps: bigint
+  elapsedSeconds: bigint; primeRateBps: bigint; feeBps: bigint
 }) {
   const { ledger, grossAssets, unpaidFees, elapsedSeconds } = input
   validate(ledger)
   nonnegative(grossAssets, unpaidFees, elapsedSeconds, input.lossCarryforward)
-  for (const value of [input.primeRateBps, input.coreRateBps, input.feeBps]) rate(value)
+  for (const value of [input.primeRateBps, input.feeBps]) rate(value)
   if (!order.some(t => ledger[t].shares > 0n)) throw new Error('Empty pool requires terminal reconciliation')
-  const assets = { Alpha: ledger.Alpha.assets, Core: ledger.Core.assets, Prime: ledger.Prime.assets }
+  const assets = { Alpha: ledger.Alpha.assets, Prime: ledger.Prime.assets }
   const baseline = order.reduce((sum, t) => sum + assets[t], 0n)
   const effectiveFees = min(grossAssets, unpaidFees)
   const pnl = grossAssets - effectiveFees - baseline
@@ -46,12 +46,10 @@ export function markTranches(input: {
     lossCarryforward -= recovered
     newFee = (pnl - recovered) * input.feeBps / BPS
     let gain = pnl - newFee
-    for (const [t, targetRate] of [['Prime', input.primeRateBps], ['Core', input.coreRateBps]] as const) {
-      const target = ledger[t].assets * targetRate * elapsedSeconds / (BPS * YEAR)
-      const allocated = ledger[t].shares > 0n ? min(gain, target) : 0n
-      assets[t] += allocated
-      gain -= allocated
-    }
+    const target = ledger.Prime.assets * input.primeRateBps * elapsedSeconds / (BPS * YEAR)
+    const allocated = ledger.Prime.shares > 0n ? min(gain, target) : 0n
+    assets.Prime += allocated
+    gain -= allocated
     const junior = order.find(t => ledger[t].shares > 0n)!
     assets[junior] += gain
   }

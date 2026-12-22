@@ -1,10 +1,10 @@
 # Person A — Core Vault, Math, Lending Adapters & PQ Reporting
 
-Ephirum v1 engineering specification. Target: BNB Smart Chain Testnet, chain ID **97**. This checkout's user is **Person A**. Person B owns the confidentiality, keeper, indexer and UI track. This document defines intended behavior, not evidence that it is implemented or deployed. Read `AGENTS.md` and the refreshed `graphify-out/GRAPH_REPORT.md` first.
+Ephirum v2 two-tranche engineering specification. Target: BNB Smart Chain Testnet, chain ID **97**. This checkout's user is **Person A**. Person B owns the confidentiality, keeper, indexer and UI track. This document defines intended behavior, not evidence that it is implemented or deployed. Read `AGENTS.md` and the refreshed `graphify-out/GRAPH_REPORT.md` first.
 
 ## 1. Mission & Scope
 
-Build the plaintext exact-integer accounting engine `EphirumVault`; three transferable, 18-decimal ERC-20 `TrancheShare` tokens (`eALPHA`, `eCORE`, `ePRIME`); segregated `DepositEscrow`, `QueuedShareEscrow` and `ClaimEscrow`; supply-only `AaveV3Adapter` and `VenusCoreAdapter` with local/testnet mocks; the BigInt reference model; and a decoupled off-chain reporting worker using established implementations of **ML-DSA-65** signatures and **ML-KEM-768 CMS** encryption, plus an offline verification CLI.
+Build the plaintext exact-integer accounting engine `EphirumVault`; two transferable, 18-decimal ERC-20 `TrancheShare` tokens (`eALPHA`, `ePRIME`); segregated `DepositEscrow`, `QueuedShareEscrow` and `ClaimEscrow`; supply-only `AaveV3Adapter` and `VenusCoreAdapter` with local/testnet mocks; the BigInt reference model; and a decoupled off-chain reporting worker using established implementations of **ML-DSA-65** signatures and **ML-KEM-768 CMS** encryption, plus an offline verification CLI.
 
 The vault accepts only public batch aggregates from authorized batchers. It never accepts or reconstructs individual confidential positions. Wallet addresses, aggregate solvency, fees and settlement remain public. Reporting failure must never block close, unwind, refunds or claims.
 
@@ -37,9 +37,11 @@ Use a unique branch and checkout/worktree for each person. Record owned paths an
 
 ## 3. Locked Handoff Interface (`IEphirumVault.sol`)
 
-**Proposed ABI v1 — freeze after both people approve Day 1.** The current core foundation has a two-argument `requestDeposit`, immutable batcher addresses and no settlement: it does **not** implement this ABI yet. Do not claim compatibility until contract and integration tests pass.
+**Proposed ABI v2 — freeze after both people approve Day 1.** The strategy-integrated core implements this base ABI plus additive draft delivery, cancellation and close APIs in `contracts/src/interfaces/IEphirumVault.sol`. Local core tests pass; the additive interface remains **unfrozen** pending joint approval and Person B consumer integration. See `contracts/README.md` for current scope and verification limits.
 
-Constants: `ALPHA = 0`, `CORE = 1`, `PRIME = 2`; all assets/shares are 18-decimal base units, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. Expose these as public constants on the implementation; Solidity interfaces cannot declare state constants. For the handoff, requests and pulls return no value; successful receipts and events establish completion.
+Close phases: Open=0, Sealed=1, Ready=2, Unwinding=3. The keeper advances until Open; it must not assume exactly two transactions.
+
+Constants: `ALPHA = 0`, `PRIME = 1`; all assets/shares are 18-decimal base units, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. Expose these as public constants on the implementation; Solidity interfaces cannot declare state constants. For the handoff, requests and pulls return no value; successful receipts and events establish completion.
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -67,7 +69,7 @@ interface IEphirumVault {
 }
 ```
 
-`setBatcher` is governance-only, never a user/batcher permission escalation. Governance is bounded and timelocked for deployment. Requests are batcher-only, reject invalid tranches, reject zero aggregates at the plaintext boundary, and use allowance-based transfers with verified balance deltas. Encrypted-zero decoy legs terminate in Person B's layer; do not submit six zero plaintext requests. Revoking intake authorization must not strand already funded claims or refunds.
+`setBatcher` is governance-only, never a user/batcher permission escalation. Governance is bounded and timelocked for deployment. Requests are batcher-only, reject invalid tranches, reject zero aggregates at the plaintext boundary, and use allowance-based transfers with verified balance deltas. Encrypted-zero decoy legs terminate in Person B's layer; do not submit four zero plaintext requests. Revoking intake authorization must not strand already funded claims or refunds.
 
 To make the epoch/tranche events unambiguous without adding a batcher field, freeze exactly one deposit batcher and one redeem batcher per tranche for each epoch; prevent multiple submissions per direction/tranche/epoch. `setBatcher` alone does not encode that mapping: Person A must design and coordinate registration/configuration before Day 1 freeze. Freeze batcher assignments before intake and apply rotations only to later epochs. No caller may overwrite another batcher's request.
 
@@ -89,14 +91,13 @@ waivedFee = unpaidFee - effectiveL  // permanently waive the excess
 P = G - effectiveL - N0
 ```
 
-For `P < 0`, increase `lossCarryforward` by `-P` and consume tranche assets in **Alpha → Core → Prime** order. Never drive a tranche negative. For `P > 0`, consume pooled carryforward first, charge `newFee = floor((P - recoveredLoss) * feeBps / BPS)` only on the remainder, then allocate `P - newFee` to **Prime target → Core target → Alpha residual**. Targets use prior post-settlement assets and elapsed seconds: `floor(priorAssets * aprBps * elapsed / (BPS * YEAR))`. Shortfalls expire; do not compound promised targets. If Alpha has no shares, give residual to the most junior live tranche. For `P == 0`, no new fee or allocation. Updated fee liability is `effectiveL + newFee`.
+For `P < 0`, increase `lossCarryforward` by `-P` and consume tranche assets in **Alpha → Prime** order. Never drive a tranche negative. Alpha must reach zero before any loss touches Prime, even after the 50% coverage floor is breached. For `P > 0`, consume pooled carryforward first, charge `newFee = floor((P - recoveredLoss) * feeBps / BPS)` only on the remainder, then allocate `P - newFee` to **Prime target → Alpha residual**. Targets use prior post-settlement assets and elapsed seconds: `floor(priorAssets * aprBps * elapsed / (BPS * YEAR))`. Shortfalls expire; do not compound promised targets. If Alpha has no shares, give residual to the most junior live tranche. For `P == 0`, no new fee or allocation. Updated fee liability is `effectiveL + newFee`.
 
 Freeze marked `(A[t], S[t])` before flows. For positive NAV, mint `floor(deposit * S / A)` and payout `floor(burn * A / S)`. An empty tranche `A == S == 0` starts at one underlying unit per share unit. A live zero-NAV tranche rejects deposits; zero-NAV redemptions may burn for zero only under explicitly agreed policy. Never dilute existing holders through reseeding. Reject positive deposits that round to zero shares. Validate `minShares` against actual accepted output. Terminal-share residual is explicitly swept outside active NAV, not silently assigned to the next depositor.
 
 Let `X[t]` be full-request payouts at frozen prices. Choose one common `f` on the integer grid `[0, SCALE_F]`, capped by `floor(idleCash * SCALE_F / sum(X))` and all coverage bounds. If `sum(X) == 0`, avoid division and use the explicit zero-payout policy. Enforce:
 
 ```text
-(Core + Alpha) * BPS >= minPrimeSupportBps * total
 Alpha * BPS >= minAlphaWeightBps * total
 
 (R * SCALE_F - f * X_R) * BPS
@@ -105,16 +106,16 @@ Alpha * BPS >= minAlphaWeightBps * total
 
 The cash budget excludes pending deposits, funded claims and unpaid fees. Derive every linear bound with the correct inequality direction; a nonpositive coefficient may impose no upper bound or make the starting state infeasible. Burn `floor(requestedShares * f / SCALE_F)`, price payouts from actual burns and validate rounded outcomes, final-share dust, cash backing and coverage together. If the candidate fails, try `floor(f / 2)` once; if that fails, commit `f = 0`. Unburned shares become caller-specific delivery credits. Never burn before funding is secured.
 
-In recovery mode stop new deployments and ordinary deposits. A breached ratio uses its current pre-flow value as the floor (exact rational cross multiplication); compliant ratios keep their configured floors. Zero total assets needs an explicit terminal case. A policy/impairment change cannot retroactively alter frozen close prices.
+In recovery mode stop new deployments and ordinary deposits. The Alpha coverage ratio, when breached by losses, uses its current pre-flow value as the floor (exact rational cross multiplication); compliant ratios keep their configured floors. Zero total assets needs an explicit terminal case. A policy/impairment change cannot retroactively alter frozen close prices.
 
-After exits, admit deposits in **Alpha → Core → Prime** order at frozen `(A[t], S[t])`, checking coverage after each accepted request. Do not use deposit cash to satisfy the earlier exit fill budget. Keep rounding dust in live tranches. Final baseline:
+After exits, admit deposits in **Alpha → Prime** order at frozen `(A[t], S[t])`, checking coverage after each accepted request. Do not use deposit cash to satisfy the earlier exit fill budget. Keep rounding dust in live tranches. Final baseline:
 
 ```text
 preFlowNet = G - effectiveL - newFee
 nextBaseline = preFlowNet - fundedExitUSDC - sweptRoundingDust + acceptedUSDC
 ```
 
-Default pilot parameters (subject to governance/deployment approval): `feeBps = 1000`, `primeAprBps = 365`, `coreAprBps = 730`, `minPrimeSupportBps = 5000`, `minAlphaWeightBps = 1200`. Unwind **idle cash → Aave V3 → Venus Core**. Mark value and available liquidity separately; never substitute a quoted withdrawal for cash actually received.
+Default pilot parameters (subject to governance/deployment approval): `feeBps = 1000`, `primeAprBps = 365`, `minAlphaWeightBps = 5000`. Unwind **idle cash → Aave V3 → Venus Core**. Mark value and available liquidity separately; never substitute a quoted withdrawal for cash actually received.
 
 Each escrow has one immutable vault, narrowly scoped transfers, caller-specific credits and no arbitrary administrator sweep of user assets. Freeze/seal must prevent fee collection and strategy supply while closing. Persist close phase/cursors for safe resumption; abort only unfunded closes and preserve funded claims. Pause intake/supply without pausing rightful refunds, unwinds or claim pulls.
 
@@ -124,7 +125,7 @@ Each escrow has one immutable vault, narrowly scoped transfers, caller-specific 
 
 - Implement `model/reference.ts`, `reference.test.ts`, decimal-string JSON fixtures and Vitest coverage; preserve source-versus-new fixture provenance.
 - Fixtures: 103,600 net / 400 new fee; 18,000 loss; fee-free recovery; 12,000 cash / 20,000 requested payout giving `f = 600_000_000` when coverage permits; fee waiver; zero NAV; final-share dust; no-live-Alpha residual; coverage rounding and fallback.
-- The inherited 103,600 / 400 annual example uses 4% Prime and 6% Core with a 10% fee; label it **legacy fixture**, not the 3.65% / 7.30% pilot parameters. Test both configurations independently.
+- The two-tranche 103,600 / 400 fixture derives from the inherited legacy example: retain 4% Prime and 10% fee, remove the former intermediate target and give the rest to Alpha. Label its provenance; the current Prime pilot is 3.65%, tested independently.
 - Assert conservation, nonnegative balances, bounds on fill, no fee on recovered losses, and exact share/cash rounding.
 
 ### Sprint 2 — core and custody
@@ -135,10 +136,10 @@ Each escrow has one immutable vault, narrowly scoped transfers, caller-specific 
 
 ### Sprint 3 — adapters and testnet
 
-- Pin BSC **mainnet fork chain 56** block/addresses separately from **testnet chain 97** deployments. Never point production markets at testnet or label a local fork receipt a testnet receipt.
+- This release is **BSC testnet chain 97 only**. No mainnet RPCs, deployed market addresses or fork tests are used. Deploy explicitly labelled mock markets/yield until a real chain-97 market is verified. The core rejects all chains except 97 and local test chain 31337.
 - Verify Aave Pool/aToken and Venus Comptroller/vToken addresses, code, underlying, decimals, proxy implementation, market status, supply caps and liquidity. Venus checks return codes and accrues before exchange-rate marking; both verify actual token deltas.
-- Run pinned Aave V3/Venus fork tests, partial/outage unwind, pause, recovery, fee-waiver, stale/impairment mark and wind-down drills. Use mocks on testnet where real markets are unavailable and label them explicitly.
-- Only after a real deployment, export chain ID, block/hash, deployer, asset/decimals, vault, three shares, escrows, adapters, ABI version, source commit and deployment receipts to `deployments/bscTestnet.core.json`. No keys, RPC secrets or placeholder addresses.
+- Run mock Aave/Venus/Pancake integration, partial/outage unwind, pause, recovery, fee-waiver, stale/impairment mark and wind-down drills; then verify the deployed mock-yield flow on chain 97 with actual receipts.
+- Only after a real deployment, export chain ID, block/hash, deployer, asset/decimals, vault, two shares, escrows, adapters, ABI version, source commit and deployment receipts to `deployments/bscTestnet.core.json`. No keys, RPC secrets or placeholder addresses.
 
 ### Sprint 4 — decoupled reporting
 

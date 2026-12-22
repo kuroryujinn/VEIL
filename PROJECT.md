@@ -1,36 +1,37 @@
-# Ephirum v1 — Confidential Three-Tranche Yield Vault on BNB Chain
+# Ephirum v2 — Confidential Two-Tranche Yield Vault on BNB Chain
 
-> Confidential user positions on top of an auditable three-tranche lending vault using Zama FHEVM / ERC-7984, Aave V3, and Venus Core.
+> Confidential user positions on top of an auditable two-tranche lending vault using Zama FHEVM / ERC-7984, Aave V3, and Venus Core.
 
 This document records the proposed design and roadmap. Network availability, protocol interfaces, deployment addresses, and standards references below are supplied planning assumptions, not verified deployment evidence.
 
 ## 1. Executive summary
 
-`EphirumVault` pools stablecoins in one accounting vault with supply-only Aave V3 and Venus Core strategies. Three transferable, 18-decimal ERC-20 share classes allocate return and loss:
+`EphirumVault` pools stablecoins in one accounting vault with supply-only Aave V3 and Venus Core strategies. Two transferable, 18-decimal ERC-20 share classes allocate return and loss:
 
 | Tranche | Yield priority | Loss priority |
 | --- | --- | --- |
 | Prime | First, up to period target | Last |
-| Core | Second, up to period target | After Alpha |
 | Alpha | Uncapped residual | First |
 
-The hybrid confidential-batch / plaintext-ledger design follows Zama's Confidential Vault pattern. Individual balances and request amounts use encrypted `euint64` ERC-7984 tokens. Three ordered router legs with encrypted-zero decoys aim to conceal tranche choice. Each weekly tranche batch publicly decrypts only its aggregate through Gateway/KMS and settles against the plaintext vault. Wallet addresses, aggregate solvency, and settlement remain public. Selective disclosure is intended through Zama ACL permissions; time-limited access requires explicit implementation and review.
+Alpha absorbs the entire loss until its NAV is zero; only subsequent losses reach Prime. The 50% Alpha cushion restricts flows, not the loss waterfall. Prime receives a 3.65% annual target from actual available gains, not a guaranteed debt; Alpha receives the residual after the 10% performance fee.
 
-Included: vault, three share tokens, three custody escrows, two adapters, four confidential wrappers, one router, three deposit batchers, three custom redeem batchers, keeper, finalized indexer, frontend, and off-chain PQ reporting. Deferred: on-chain PQ wallet verification, PQ governance multisig, account abstraction, leverage, bridges, AMM LP positions, and discretionary reward sales.
+The hybrid confidential-batch / plaintext-ledger design follows Zama's Confidential Vault pattern. Individual balances and request amounts use encrypted `euint64` ERC-7984 tokens. Two ordered router legs with encrypted-zero decoys aim to conceal tranche choice. Each weekly tranche batch publicly decrypts only its aggregate through Gateway/KMS and settles against the plaintext vault. Wallet addresses, aggregate solvency, and settlement remain public. Selective disclosure is intended through Zama ACL permissions; time-limited access requires explicit implementation and review.
+
+Included: vault, two share tokens, three custody escrows, two adapters, three confidential wrappers, one router, two deposit batchers, two custom redeem batchers, keeper, finalized indexer, frontend, and off-chain PQ reporting. Deferred: on-chain PQ wallet verification, PQ governance multisig, account abstraction, leverage, bridges, AMM LP positions, and discretionary reward sales.
 
 ## 2. Architecture and responsibilities
 
 ```mermaid
 flowchart LR
     U[Wallet and Zama SDK] --> CW[cUSDC wrapper]
-    U --> R[Ownerless stateless three-leg router]
-    R --> DB[Three deposit batchers]
-    R --> RB[Three redeem batchers]
+    U --> R[Ownerless stateless two-leg router]
+    R --> DB[Two deposit batchers]
+    R --> RB[Two redeem batchers]
     K[Gateway / KMS aggregate decryption] <--> DB
     K <--> RB
     DB --> V[EphirumVault]
     RB --> V
-    V --> T[Three TrancheShare tokens and wrappers]
+    V --> T[Two TrancheShare tokens and wrappers]
     V --> E[Deposit / queued-share / claim escrows]
     V --> A[Aave V3 adapter]
     V --> B[Venus Core adapter]
@@ -45,12 +46,12 @@ flowchart LR
 | Component | Count | Responsibility |
 | --- | --- | --- |
 | cUSDC | 1 | ERC7984ERC20Wrapper: 18-decimal USDC to 6-decimal encrypted units, rate `1e12` |
-| cAlpha / cCore / cPrime | 3 | Wrap 18-decimal tranche shares at rate `1e12` |
-| VaultBatcherConfidentialRouter | 1 | Stateless ownerless fan-out across `[Alpha, Core, Prime]`, including encrypted-zero legs |
-| EphirumDepositBatcher | 3 | Extend DepositVaultBatcherConfidential; sum encrypted joins, unwrap aggregate, request deposit, wrap minted shares, encrypted claims |
-| EphirumRedeemBatcher | 3 | Extend AsyncRedeemVaultBatcherConfidential with dual-rate partial fills, cancellation and dust reserves |
+| cAlpha / cPrime | 2 | Wrap 18-decimal tranche shares at rate `1e12` |
+| VaultBatcherConfidentialRouter | 1 | Stateless ownerless fan-out across `[Alpha, Prime]`, including encrypted-zero legs |
+| EphirumDepositBatcher | 2 | Extend DepositVaultBatcherConfidential; sum encrypted joins, unwrap aggregate, request deposit, wrap minted shares, encrypted claims |
+| EphirumRedeemBatcher | 2 | Extend AsyncRedeemVaultBatcherConfidential with dual-rate partial fills, cancellation and dust reserves |
 | EphirumVault | 1 | Immutable ledger, epoch close engine, assets `A[t]`, request IDs, caps, fees, loss carryforward, settlement; allowlisted batcher requests only |
-| TrancheShare | 3 | ERC-20; vault is sole minter/burner |
+| TrancheShare | 2 | ERC-20; vault is sole minter/burner |
 | Custody escrows | 3 | Pending deposits/refunds; queued shares/delivery balances; funded claims isolated from pool losses |
 | AaveV3Adapter / VenusCoreAdapter | 2 | Vault-only supply wrappers; unwind idle cash → Aave → Venus |
 | Keeper / indexer / frontend | Off-chain | TypeScript + viem; finality-aware PostgreSQL, optional Goldsky; React + wagmi + Zama SDK |
@@ -71,7 +72,7 @@ Insufficient confidential balances may clamp transfers to zero. Low-participant 
 ## 4. Network and asset pinning
 
 - Development target: BNB Smart Chain testnet, chain ID `97`, LayerZero EID `40102`; proposed Zama USDCMock/cUSDCMock and testnet relayer.
-- Mainnet target: Q1 2027, chain ID `56`, LayerZero EID `30102`; proposed 18-decimal Binance-Peg USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d`, Aave Pool/aUSDC, Venus Comptroller/vUSDC. Pin verified addresses before promotion.
+- This release supports BSC testnet chain `97` only; mock asset/market/yield deployments are explicitly identified. No mainnet deployment or fork is in scope.
 - Confidential wrappers use 6-decimal `euint64` units. Track every `amount % 1e12` in explicit batcher `dustReserve`, never the next batch's spendable balance.
 
 ## 5. Accounting and close math
@@ -83,7 +84,7 @@ effectiveL = min(G, L)
 P = G - effectiveL - N0
 ```
 
-Permanently waive unpaid fees above `G`. Negative `P` increases pooled loss carryforward and cascades Alpha → Core → Prime. Positive `P` consumes carryforward before charging the configured performance fee on the remainder. Allocate `P - newFee` to Prime target, Core target, then Alpha residual. Targets use prior post-settlement assets and `elapsedSeconds / 365 days`; shortfalls expire. If Alpha has no shares, residual goes to the most junior live tranche.
+Permanently waive unpaid fees above `G`. Negative `P` increases pooled loss carryforward and cascades Alpha → Prime. Positive `P` consumes carryforward before charging the configured performance fee on the remainder. Allocate `P - newFee` to Prime target, then Alpha residual. Targets use prior post-settlement assets and `elapsedSeconds / 365 days`; shortfalls expire. If Alpha has no shares, residual goes to the most junior live tranche.
 
 ```text
 preFlowNet = G - effectiveL - newFee
@@ -95,8 +96,7 @@ For positive NAV, mint `floor(deposit * S / A)` and pay `floor(burn * A / S)`. A
 Coverage floors, enforced with exact cross multiplication:
 
 ```text
-(Core + Alpha) / total >= minPrimeSupport
-Alpha / total >= minAlphaWeight
+Alpha / total >= 50%
 ```
 
 Use a common fill fraction `f` on a 9-decimal grid, capped at one, available cash divided by requested payouts, and each linear coverage bound:
@@ -111,12 +111,12 @@ Validate rounded payouts, final-share dust, actual cash and coverage. If the can
 
 | Phase | Confidential layer | Vault / caller |
 | --- | --- | --- |
-| 1. Intake | Shield ahead of time; ordered three-leg joins/exits; time-bound operators; quit all legs while Pending | Requests remain encrypted; accounting reads remain open; user |
+| 1. Intake | Shield ahead of time; ordered two-leg joins/exits; time-bound operators; quit all legs while Pending | Requests remain encrypted; accounting reads remain open; user |
 | 2. Dispatch/seal | At weekly UTC cutoff/minBatchAge, dispatch locks batch, opens next intake, starts aggregate unwrap | Seal eligibility; block supply/fee collection; unwind idle → Aave → Venus; permissionless dispatch/seal, allocator unwind |
-| 3. Decrypt/submit | Callback verifies decryption proof, scales aggregate by `1e12` | Up to three deposit and three redeem requests; permissionless |
-| 4. Close | Batchers wait Dispatched | Mark → plan → commit funded claims → apply exits → deposits Alpha/Core/Prime → finalize; permissionless |
+| 3. Decrypt/submit | Callback verifies decryption proof, scales aggregate by `1e12` | Up to two deposit and two redeem requests; permissionless |
+| 4. Close | Batchers wait Dispatched | Mark → plan → commit funded claims → apply exits → deposits Alpha/Prime → finalize; permissionless |
 | 5. Wrap/freeze | Pull tokens; reserve dust; wrap proceeds/unfilled shares; freeze 9-decimal payout/unfilled rates; emit finalized/canceled | Clear epoch escrows; advance baseline; permissionless |
-| 6. Claim/audit | Three-leg claims, compute with encrypted `euint128` before safe downcast | Independent PQ worker signs/encrypts finalized evidence; permissionless claims/recovery |
+| 6. Claim/audit | Two-leg claims, compute with encrypted `euint128` before safe downcast | Independent PQ worker signs/encrypts finalized evidence; permissionless claims/recovery |
 
 ### Dual-rate redeem sketch
 

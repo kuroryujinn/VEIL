@@ -1,5 +1,7 @@
 # Ephirum v1 architecture and system design
 
+> Historical three-tranche design. The user-approved two-tranche revision in [PROJECT.md](../../../PROJECT.md) and [contracts/README.md](../../../contracts/README.md) supersedes its tranche counts and economics.
+
 ## Decision summary
 
 Ephirum pools Binance-Peg USDC on BNB Smart Chain in one vault with three transferable share classes. Prime receives income first, Core second, and Alpha receives the residual. Losses consume Alpha, then Core, then Prime. A weekly close prices the pool once and settles eligible withdrawals at a common fill fraction. Aave V3 and Venus Core are the two supply-only strategies. A separate service protects and authenticates private operational reports.
