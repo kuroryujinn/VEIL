@@ -43,10 +43,17 @@ caps/config delays, impairment and recovery. Its address is available through
 
 ## Demo and remaining owner work
 
-The testnet deployment uses mock asset/markets/yield and the clearly named
-TestnetEphirumVault 30-second epoch fixture; canonical EphirumVault remains weekly.
+The testnet deployment is verified on BSC testnet chain 97 at
+[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
+(manifest: `deployments/bscTestnet.core.json`, source commit
+`995ace988be5d999109754a3d9966b7004816021`, verification block `149990542`, 41/41
+receipts confirmed, `0.0024464832` tBNB total gas fee, zero mismatches in
+independent read-only chain verification).
+
+It uses mock asset/markets/yield and the clearly named `TestnetEphirumVault`
+30-second epoch fixture; canonical `EphirumVault` remains weekly (7 days).
 Mock batchers are plaintext test doubles, not Zama wrappers. Testnet-only guards
-reject every chain except97 and local31337. No mainnet configuration is supplied.
+reject every chain except 97 and local 31337. No mainnet configuration is supplied.
 
 Person B owns wrappers, dual-rate confidential batchers, two-leg router, SDK/relayer
 verification, keeper, indexer and UI. Preserve returned actual encrypted input,

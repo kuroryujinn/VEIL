@@ -43,6 +43,12 @@ signs only for 97, and bounds gas price. It never prints or publishes the key.
 transactions are journaled under ignored `contracts/cache/` and resumed by hash.
 The script writes `deployments/bscTestnet.core.json` only after funded claim pulls,
 anti-replay and read-back/conservation checks succeed; no placeholder addresses.
+The verified chain-97 demo vault is deployed at
+[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
+(source commit `995ace988be5d999109754a3d9966b7004816021`, block `149990542`,
+41/41 receipts, total fee `0.0024464832` tBNB). A completed local deployment journal
+is tied to its source commit; repeat deploys after unrelated docs commits safely
+refuse a `sourceCommit` mismatch.
 
 Public ABIs live in `deployments/abi/`. The old frozen `test/vault.cjs` uses an
 obsolete three-batcher constructor and deposit API. Its source remains untouched;

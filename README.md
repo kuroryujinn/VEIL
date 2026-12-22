@@ -17,7 +17,11 @@ cover deposits, share delivery, partial/full/zero redemptions, refunds, and clai
 See [core operation and verification](contracts/README.md) and the
 [current two-tranche design](PROJECT.md).
 
-The release targets BSC testnet chain 97 with explicitly mocked assets, markets and yield.
+The release is deployed and verified on BSC testnet chain 97 at
+[`0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1`](https://testnet.bscscan.com/address/0xaF0741E96B29b5D1c8f29d0c40f52391575b0ee1)
+(manifest: [`deployments/bscTestnet.core.json`](deployments/bscTestnet.core.json))
+with explicitly mocked assets, markets, yield, and a 30-second demo epoch
+(`TestnetEphirumVault`; canonical `EphirumVault` remains 7 days).
 It is not production-approved. The additive ABI is unfrozen;
 Person B integration and ABI agreement, production governance, reporting and an
 independent audit remain separate release gates. The legacy frontend is frozen
