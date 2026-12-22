@@ -69,8 +69,9 @@ contract DepositEscrow {
     }
 
     function _transferExact(address recipient, uint256 amount) private {
+        uint256 beforeOwn = asset.balanceOf(address(this));
         uint256 beforeBal = asset.balanceOf(recipient);
         asset.safeTransfer(recipient, amount);
-        if (asset.balanceOf(recipient) - beforeBal != amount) revert TransferMismatch();
+        if (asset.balanceOf(recipient) - beforeBal != amount || beforeOwn - asset.balanceOf(address(this)) != amount) revert TransferMismatch();
     }
 }

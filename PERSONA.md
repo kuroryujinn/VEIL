@@ -37,7 +37,7 @@ Use a unique branch and checkout/worktree for each person. Record owned paths an
 
 ## 3. Locked Handoff Interface (`IEphirumVault.sol`)
 
-**Proposed ABI v1 — freeze after both people approve Day 1.** The current core foundation has a two-argument `requestDeposit`, immutable batcher addresses and no settlement: it does **not** implement this ABI yet. Do not claim compatibility until contract and integration tests pass.
+**Proposed ABI v1 — freeze after both people approve Day 1.** The idle-only core implements this base ABI plus additive draft delivery, cancellation and close APIs in `contracts/src/interfaces/IEphirumVault.sol`. Local core tests pass; the additive interface remains **unfrozen** pending joint approval and Person B consumer integration. See `contracts/README.md` for current scope and verification limits.
 
 Constants: `ALPHA = 0`, `CORE = 1`, `PRIME = 2`; all assets/shares are 18-decimal base units, `SCALE_F = 1e9`, `BPS = 10_000`, `YEAR = 365 days`. Expose these as public constants on the implementation; Solidity interfaces cannot declare state constants. For the handoff, requests and pulls return no value; successful receipts and events establish completion.
 

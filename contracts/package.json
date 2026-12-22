@@ -10,12 +10,17 @@
     "chai": "4.5.0",
     "ethers": "6.16.0",
     "hardhat": "2.28.6",
-    "solc": "0.8.34"
+    "solc": "0.8.34",
+    "tsx": "4.23.16"
   },
   "name": "ephirum-contracts",
   "private": true,
   "scripts": {
     "compile": "hardhat compile",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "test:forge": "forge test",
+    "test:model": "tsx --test ../model/tranches.test.ts ../model/reference.test.ts",
+    "test:legacy-wrapper": "hardhat test test/vault.cjs --grep \"shields|transfers encrypted|rejects a proof|finalizes an unshield|creates three shares\"",
+    "test:all": "npm run compile && npm test && npm run test:forge && npm run test:model && npm run test:legacy-wrapper"
   }
 }

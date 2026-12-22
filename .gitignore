@@ -12,3 +12,8 @@ contracts/cache/
 !.env.example
 
 contracts/fhevmTemp/
+
+# Isolated dependency symlinks and Foundry outputs.
+node_modules
+contracts/out/
+contracts/cache_forge/

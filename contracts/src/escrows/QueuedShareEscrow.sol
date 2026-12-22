@@ -73,8 +73,9 @@ contract QueuedShareEscrow {
         unfilled[tranche][account] = 0;
         totalObligation[tranche] -= amount;
         IERC20 token = shares[tranche];
+        uint256 beforeOwn = token.balanceOf(address(this));
         uint256 beforeBal = token.balanceOf(recipient);
         token.safeTransfer(recipient, amount);
-        if (token.balanceOf(recipient) - beforeBal != amount) revert TransferMismatch();
+        if (token.balanceOf(recipient) - beforeBal != amount || beforeOwn - token.balanceOf(address(this)) != amount) revert TransferMismatch();
     }
 }

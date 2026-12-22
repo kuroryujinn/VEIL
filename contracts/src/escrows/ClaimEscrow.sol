@@ -78,8 +78,9 @@ contract ClaimEscrow {
     }
 
     function _transferExact(IERC20 token, address recipient, uint256 amount) private {
+        uint256 beforeOwn = token.balanceOf(address(this));
         uint256 beforeBal = token.balanceOf(recipient);
         token.safeTransfer(recipient, amount);
-        if (token.balanceOf(recipient) - beforeBal != amount) revert TransferMismatch();
+        if (token.balanceOf(recipient) - beforeBal != amount || beforeOwn - token.balanceOf(address(this)) != amount) revert TransferMismatch();
     }
 }
