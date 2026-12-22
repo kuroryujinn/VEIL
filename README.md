@@ -1,6 +1,6 @@
-# VEIL
+# Ephirum
 
-VEIL is an early-stage DeFi vault project for Binance-Peg USDC on BNB Smart Chain. The proposed design pools deposits in one vault and offers three share classes with different priorities for income and losses.
+Ephirum is an early-stage DeFi vault project for Binance-Peg USDC on BNB Smart Chain. The proposed design pools deposits in one vault and offers three share classes with different priorities for income and losses.
 
 ## How the vault is designed to work
 
@@ -12,4 +12,4 @@ The vault is designed to supply assets to lending markets and process eligible w
 
 ## Project status
 
-VEIL is in the design phase. This repository currently contains the project overview. Contracts, deployment instructions, and a user interface are pending.
+Ephirum is in the design phase. This repository contains the project overview and [v1 architecture and system design](docs/superpowers/specs/2026-12-22-ephirum-v1-design.md). Contracts, deployment instructions, and a user interface are pending.

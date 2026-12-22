@@ -1,8 +1,8 @@
-# VEIL v1 architecture and system design
+# Ephirum v1 architecture and system design
 
 ## Decision summary
 
-VEIL pools Binance-Peg USDC on BNB Smart Chain in one vault with three transferable share classes. Prime receives income first, Core second, and Alpha receives the residual. Losses consume Alpha, then Core, then Prime. A weekly close prices the pool once and settles eligible withdrawals at a common fill fraction. Aave V3 and Venus Core are the two supply-only strategies. A separate service protects and authenticates private operational reports.
+Ephirum pools Binance-Peg USDC on BNB Smart Chain in one vault with three transferable share classes. Prime receives income first, Core second, and Alpha receives the residual. Losses consume Alpha, then Core, then Prime. A weekly close prices the pool once and settles eligible withdrawals at a common fill fraction. Aave V3 and Venus Core are the two supply-only strategies. A separate service protects and authenticates private operational reports.
 
 **Status.** Proposed greenfield design based on the supplied v1 specification. Contract boundaries, close mechanics and recovery defaults below are design choices. The numerical examples are fixtures. Launch settings require the decisions and evidence listed in the release gates.
 
@@ -16,7 +16,7 @@ VEIL pools Binance-Peg USDC on BNB Smart Chain in one vault with three transfera
 
 ```mermaid
 flowchart LR
-    U[Wallet] --> V[VeilVault]
+    U[Wallet] --> V[EphirumVault]
     UI[Dashboard] --> U
     V --> S[Three ERC-20 share contracts]
     V --> D[Deposit escrow]
@@ -37,7 +37,7 @@ flowchart LR
 
 | Unit | Responsibility |
 | --- | --- |
-| `VeilVault` | Holds deployed and idle capital through adapters and vault custody. Owns tranche accounting, epoch state, request records, roles, allocation caps, fee liabilities and settlement transitions. |
+| `EphirumVault` | Holds deployed and idle capital through adapters and vault custody. Owns tranche accounting, epoch state, request records, roles, allocation caps, fee liabilities and settlement transitions. |
 | `TrancheShare` | Three ERC-20 instances with 18 share decimals. Vault is sole issuer and burner. Withdrawal requests transfer shares to custody where they remain outstanding. |
 | Custody escrows | Deposit escrow holds pending USDC and pull refunds. Share escrow holds queued shares and delivery balances. Claim escrow holds exact funded USDC credits. Each escrow permits only its defined vault and owner actions. |
 | `AaveV3Adapter`, `VenusCoreAdapter` | Each holds one pinned market position. Vault-only supply and withdrawal. Recover underlying to the vault and expose marked value and estimated immediate liquidity separately. |
