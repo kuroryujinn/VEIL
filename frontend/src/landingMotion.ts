@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const motionSpeed = .8
 const elements = <T extends Element = HTMLElement>(root: Element, selector: string) => Array.from(root.querySelectorAll<T>(selector))
 const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const numberFormat = new Intl.NumberFormat('en-US')
@@ -32,7 +33,7 @@ function animateHero(root: HTMLElement) {
   const end = headerBrand.getBoundingClientRect()
   const atTop = window.scrollY < 40 && !window.location.hash
   const heroStart = atTop ? .54 : 0
-  const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } })
+  const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } }).timeScale(motionSpeed)
 
   if (atTop) {
     timeline.set(opening, { visibility: 'visible' }, 0)
@@ -64,7 +65,7 @@ function animateScene(scene: HTMLElement) {
   const timeline = gsap.timeline({
     defaults: { ease: 'power3.out' },
     scrollTrigger: { trigger: scene, start: 'top 88%', toggleActions: 'play none none reverse' },
-  })
+  }).timeScale(motionSpeed)
 
   if (words.length) timeline.from(words, { yPercent: 105, duration: .65, stagger: .047 }, .09)
   if (pieces.length) timeline.from(pieces, { y: 22, opacity: 0, duration: .67, stagger: pieces.length > 7 ? .047 : .085 }, words.length ? .03 : 0)
@@ -90,7 +91,7 @@ function animateTransaction(root: HTMLElement, motion: boolean) {
 
   if (motion) {
     setStep('compact')
-    timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' }, onComplete: finish })
+    timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' }, onComplete: finish }).timeScale(motionSpeed)
     timeline.call(() => { setStep('compact'); status.textContent = '' }, [], 0)
       .from(items, { y: 13, opacity: 0, duration: .55, stagger: .14 }, .08)
       .from(action, { opacity: 0, y: 5, duration: .35 }, .56)
@@ -133,7 +134,7 @@ function floatingArt(root: HTMLElement) {
   })
   const art = root.querySelector('.orbit-stage')!
   gsap.fromTo(art.querySelector('.orbit-art'), { y: 11 }, {
-    y: -11, ease: 'none', scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: .35 },
+    y: -11, ease: 'none', scrollTrigger: { trigger: art, start: 'top bottom', end: 'bottom top', scrub: .35 / motionSpeed },
   })
 }
 
@@ -148,7 +149,7 @@ export function useLandingMotion(ref: RefObject<HTMLDivElement | null>) {
         animateHero(root)
         elements(root, '[data-scene]').forEach(animateScene)
         elements(root, '.dark-surface.inset-panel').forEach(panel => {
-          gsap.from(panel, { y: 22, opacity: .62, duration: .75, ease: 'power2.out', scrollTrigger: { trigger: panel, start: 'top 90%', toggleActions: 'play none none reverse' } })
+          gsap.from(panel, { y: 22, opacity: .62, duration: .75 / motionSpeed, ease: 'power2.out', scrollTrigger: { trigger: panel, start: 'top 90%', toggleActions: 'play none none reverse' } })
         })
         floatingArt(root)
       }

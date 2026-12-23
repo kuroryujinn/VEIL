@@ -43,31 +43,37 @@ function Header() {
   const protocolButton = useRef<HTMLButtonElement>(null)
   const resourcesButton = useRef<HTMLButtonElement>(null)
   const close = () => setMenu(null)
-  return <header className="site-header" onPointerLeave={event => { if (event.pointerType === 'mouse' && !event.currentTarget.querySelector('.mega-menu[data-open="true"]')?.contains(document.activeElement)) close() }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close() }} onKeyDown={event => {
+  const activeTrigger = menu === 'protocol' ? protocolButton : resourcesButton
+  return <header className="site-header" onPointerLeave={event => {
+    if (event.pointerType === 'mouse' && !event.currentTarget.querySelector('.mega-menu[data-open="true"]')?.contains(document.activeElement)) close()
+  }} onBlur={event => {
+    const next = event.relatedTarget
+    const activePanel = event.currentTarget.querySelector('.mega-menu[data-open="true"]')
+    if (menu && next !== activeTrigger.current && !activePanel?.contains(next)) close()
+  }} onKeyDown={event => {
     if (event.key === 'Escape' && menu) {
-      const trigger = menu === 'protocol' ? protocolButton : resourcesButton
       close()
-      trigger.current?.focus()
+      activeTrigger.current?.focus()
     }
   }}>
     <nav className="site-nav" aria-label="Main navigation">
-      <div className="site-nav-left" data-nav>
-        <button ref={protocolButton} className="nav-trigger" aria-label="Protocol menu" type="button" aria-controls="protocol-menu" aria-expanded={menu === 'protocol'} onClick={() => setMenu(menu === 'protocol' ? null : 'protocol')}><Menu className="nav-menu-icon" size={20} /><span>Protocol</span><ChevronDown size={13} /></button>
-        <button ref={resourcesButton} className="nav-trigger resources-trigger" type="button" aria-controls="resources-menu" aria-expanded={menu === 'resources'} onClick={() => setMenu(menu === 'resources' ? null : 'resources')}>Resources <ChevronDown size={13} /></button>
+      <div className="site-nav-left">
+        <button data-nav ref={protocolButton} className="nav-trigger" aria-label="Protocol menu" type="button" aria-controls="protocol-menu" aria-expanded={menu === 'protocol'} onClick={() => setMenu(menu === 'protocol' ? null : 'protocol')}><Menu className="nav-menu-icon" size={20} /><span>Protocol</span><ChevronDown size={13} /></button>
+        <div className="mega-menu" id="protocol-menu" data-open={menu === 'protocol'} inert={menu !== 'protocol'}>
+          <div className="mega-content"><div><p className="section-label">Protocol</p><h2>Explore the vault</h2><p>One pool with two share classes.</p></div>
+            <div className="mega-links"><a href="#protocol" onClick={close}>Overview <ArrowUpRight size={15} /></a><a href="#walkthrough" onClick={close}>Deposit walkthrough <ArrowUpRight size={15} /></a><a href="#tranches" onClick={close}>Alpha and Prime <ArrowUpRight size={15} /></a><a href="#faq" onClick={close}>Help center <ArrowUpRight size={15} /></a></div>
+          </div>
+        </div>
+        <button data-nav ref={resourcesButton} className="nav-trigger resources-trigger" type="button" aria-controls="resources-menu" aria-expanded={menu === 'resources'} onClick={() => setMenu(menu === 'resources' ? null : 'resources')}>Resources <ChevronDown size={13} /></button>
+        <div className="mega-menu" id="resources-menu" data-open={menu === 'resources'} inert={menu !== 'resources'}>
+          <div className="mega-content"><div><p className="section-label">Resources</p><h2>Read the details</h2><p>Review the design and source.</p></div>
+            <div className="mega-links"><a href={repository}>Repository <ArrowUpRight size={15} /></a><a href={zama}>Zama documentation <ArrowUpRight size={15} /></a><a href="#faq" onClick={close}>Help center <ArrowUpRight size={15} /></a><a href={support}>Support <ArrowUpRight size={15} /></a></div>
+          </div>
+        </div>
       </div>
       <div className="center-brand"><Wordmark to="/#home" /></div>
       <div className="site-nav-right" data-nav><a className="header-help" href="#faq" onClick={close}>Help</a><Launch /></div>
     </nav>
-    <div className="mega-menu" id="protocol-menu" data-open={menu === 'protocol'} inert={menu !== 'protocol'}>
-      <div className="mega-content"><div><p className="section-label">Protocol</p><h2>Explore the vault</h2><p>One pool with two share classes.</p></div>
-        <div className="mega-links"><a href="#protocol" onClick={close}>Overview <ArrowUpRight size={15} /></a><a href="#walkthrough" onClick={close}>Deposit walkthrough <ArrowUpRight size={15} /></a><a href="#tranches" onClick={close}>Alpha and Prime <ArrowUpRight size={15} /></a><a href="#faq" onClick={close}>Help center <ArrowUpRight size={15} /></a></div>
-      </div>
-    </div>
-    <div className="mega-menu" id="resources-menu" data-open={menu === 'resources'} inert={menu !== 'resources'}>
-      <div className="mega-content"><div><p className="section-label">Resources</p><h2>Read the details</h2><p>Review the design and source.</p></div>
-        <div className="mega-links"><a href={repository}>Repository <ArrowUpRight size={15} /></a><a href={zama}>Zama documentation <ArrowUpRight size={15} /></a><a href="#faq" onClick={close}>Help center <ArrowUpRight size={15} /></a><a href={support}>Support <ArrowUpRight size={15} /></a></div>
-      </div>
-    </div>
   </header>
 }
 
