@@ -8,8 +8,8 @@ export function Mark({ size = 24 }: { size?: number }) {
   </svg>
 }
 
-export function Wordmark() {
-  return <Link className="wordmark" to="/" aria-label="Ephirum home">EPHIRUM<span>.</span></Link>
+export function Wordmark({ to = '/' }: { to?: string }) {
+  return <Link className="wordmark" to={to} aria-label="Ephirum home"><Mark size={18} /> Ephirum</Link>
 }
 
 export function Launch({ children = 'Launch app', to = '/app' }: { children?: string; to?: string }) {
