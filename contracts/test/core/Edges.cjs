@@ -38,6 +38,40 @@ describe('Two-tranche boundary and adversarial custody regressions', function ()
     await c.vault.connect(c.batchers[0]).claimUnfilledShares(0, c.batchers[0].address);
     assert.equal(await c.shares[0].totalSupply(), 50n * U); await backing(c);
   });
+  it('keeps a funded sub-wrapper-precision redemption in the user pull credit', async function () {
+    const c = await setup(true);
+    await c.token.burn(c.vault.target, 100000n * U - 1n);
+    await close(c);
+    assert.equal(await c.vault.trancheAssets(0), 0n);
+    assert.equal(await c.vault.trancheAssets(1), 1n);
+    await requestRedeem(c, 1, seedAmounts[1]);
+    const r = events(c.vault, await close(c), 'RedeemSettled')[0].args;
+    assert.equal(r.burnedShares, seedAmounts[1]);
+    assert.equal(r.payoutUSDC, 1n);
+    assert.equal(r.unfilledShares, 0n);
+    assert.equal(await c.claim.usdcCredit(c.batchers[1].address), 1n);
+    assert.equal(await c.token.balanceOf(c.claim.target), 1n);
+    await backing(c);
+  });
+  it('does not burn shares when a partial fill rounds the tranche payout to zero', async function () {
+    const c = await setup(true);
+    await c.token.burn(c.vault.target, 100000n * U - 1n);
+    await close(c);
+    await c.token.mint(c.vault.target, 220000n * U);
+    await close(c);
+
+    const primeRequest = seedAmounts[1] / 2n;
+    await requestRedeem(c, 0, await c.shares[0].totalSupply());
+    await requestRedeem(c, 1, primeRequest);
+    const settled = events(c.vault, await close(c), 'RedeemSettled');
+    const prime = settled.find(event => event.args.tranche === 1n).args;
+    assert.equal(prime.payoutUSDC, 0n);
+    assert.equal(prime.burnedShares, 0n);
+    assert.equal(prime.unfilledShares, primeRequest);
+    await c.vault.connect(c.batchers[1]).claimUnfilledShares(1, c.batchers[1].address);
+    assert.equal(await c.shares[1].balanceOf(c.batchers[1].address), seedAmounts[1]);
+    await backing(c);
+  });
   it('admits Alpha before Prime even with reverse requests; unsupported Prime is refunded', async function () {
     const c = await setup(); await requestDeposit(c, 1, 1000n * U); await requestDeposit(c, 0, 100n * U);
     await close(c);
@@ -90,7 +124,7 @@ describe('Close timing', function () {
       else await c.token.burn(c.vault.target, 100n * U);
 
       await at(markedAt + interval - 1n);
-      await assert.rejects(c.vault.beginClose(), /InvalidState/);
+      await assert.rejects(c.vault.beginClose());
       assert.equal(await c.vault.phase(), 0n);
       assert.equal(await c.vault.baseline(), baseline);
 

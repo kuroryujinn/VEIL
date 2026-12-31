@@ -60,10 +60,16 @@ the exact 18-decimal asset in the core manifest. The official six-decimal
 
 Person B owns wrappers, dual-rate confidential batchers, two-leg router, SDK/relayer
 verification, keeper, indexer and UI. Preserve returned actual encrypted input,
-1e12 dust separation, euint128 products and one-time entitlements. The pre-burn
-zero-rate/low-output admission policy still needs joint consumer tests; zero-NAV
-redemptions currently return shares untouched. Do not freeze the shared interface
-or advertise a complete confidential flow before those checks.
+1e12 dust separation, euint128 products and one-time entitlements. Redemption
+precision policy: all cash and shares remain user property. The core does not burn
+shares when their funded payout rounds to zero; it returns them as unfilled. Cash
+or shares below wrapper precision, and per-user claims that round to zero, must stay
+in user-owned dust carry and become deliverable when that user's carry reaches one
+wrapper unit. They must never become protocol revenue or be assigned to a later
+user. Person B's batchers still need the per-user carry/recovery path and joint
+consumer tests for true zero fill, partial fill, and funded sub-wrapper payouts.
+Zero-NAV redemptions continue returning shares untouched. Do not freeze the shared
+interface or advertise a complete confidential flow before those checks.
 
 Production governance/audit and off-chain reporting are not implied by a successful
 mock-yield demo. No report generation is required for any vault release path.

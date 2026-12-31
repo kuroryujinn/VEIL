@@ -359,6 +359,9 @@ contract EphirumVault is IEphirumVault, ReentrancyGuard {
             if (s.assets[t] == 0 || s.supply[t] == 0) continue;
             burned[t] = Math.mulDiv(redeems[t].amount, f, SCALE_F);
             payouts[t] = Math.mulDiv(burned[t], s.assets[t], s.supply[t]);
+            // A positive burn that rounds to zero cash would destroy the holder's
+            // claim. Keep those shares in the unfilled-share delivery instead.
+            if (burned[t] != 0 && payouts[t] == 0) burned[t] = 0;
             remaining[t] -= payouts[t];
         }
     }
